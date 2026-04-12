@@ -6,12 +6,18 @@ import { useAuth } from "@/contexts/AuthContext";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
+  const { signOut } = useAuth();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <Header
         rightContent={
-          <button onClick={() => navigate("/")} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={handleLogout} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             Sair
           </button>
         }
