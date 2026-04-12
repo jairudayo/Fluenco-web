@@ -1,15 +1,22 @@
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import { teacherData } from "@/data/mockData";
+import { useAuth } from "@/contexts/AuthContext";
 
 const TeacherDashboard = () => {
   const navigate = useNavigate();
+  const { signOut } = useAuth();
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <Header
         rightContent={
-          <button onClick={() => navigate("/")} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={handleLogout} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             Sair
           </button>
         }

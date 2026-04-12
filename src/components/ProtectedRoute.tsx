@@ -1,0 +1,32 @@
+import { Navigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  role: "aluno" | "professor";
+}
+
+const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
+  const { user, profile, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (profile && profile.role !== role) {
+    const redirect = profile.role === "professor" ? "/professor" : "/aluno";
+    return <Navigate to={redirect} replace />;
+  }
+
+  return <>{children}</>;
+};
+
+export default ProtectedRoute;
