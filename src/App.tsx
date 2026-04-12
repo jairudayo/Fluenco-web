@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
 import Login from "./pages/Login";
 import StudentDashboard from "./pages/StudentDashboard";
 import StudentActivity from "./pages/StudentActivity";
@@ -19,15 +21,17 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Login />} />
-          <Route path="/aluno" element={<StudentDashboard />} />
-          <Route path="/aluno/atividade/:id" element={<StudentActivity />} />
-          <Route path="/aluno/licao/:id" element={<StudentLesson />} />
-          <Route path="/professor" element={<TeacherDashboard />} />
-          <Route path="/professor/nova-atividade" element={<CreateActivity />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            <Route path="/" element={<Login />} />
+            <Route path="/aluno" element={<ProtectedRoute role="aluno"><StudentDashboard /></ProtectedRoute>} />
+            <Route path="/aluno/atividade/:id" element={<ProtectedRoute role="aluno"><StudentActivity /></ProtectedRoute>} />
+            <Route path="/aluno/licao/:id" element={<ProtectedRoute role="aluno"><StudentLesson /></ProtectedRoute>} />
+            <Route path="/professor" element={<ProtectedRoute role="professor"><TeacherDashboard /></ProtectedRoute>} />
+            <Route path="/professor/nova-atividade" element={<ProtectedRoute role="professor"><CreateActivity /></ProtectedRoute>} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

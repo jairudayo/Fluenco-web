@@ -1,11 +1,36 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/Header";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { user, profile, loading: authLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { signIn } = useAuth();
+
+  // If already logged in, redirect
+  if (!authLoading && user && profile) {
+    const dest = profile.role === "professor" ? "/professor" : "/aluno";
+    navigate(dest, { replace: true });
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const { role } = await signIn(email, password);
+      navigate(role === "professor" ? "/professor" : "/aluno", { replace: true });
+    } catch (err: any) {
+      setError("E-mail ou senha incorretos");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -21,7 +46,7 @@ const Login = () => {
             </p>
           </div>
 
-          <div className="fluenco-card space-y-4">
+          <form onSubmit={handleSubmit} className="fluenco-card space-y-4">
             <div className="space-y-2">
               <label className="text-sm font-medium" htmlFor="email">E-mail</label>
               <input
@@ -30,6 +55,7 @@ const Login = () => {
                 placeholder="seu@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                required
                 className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
               />
             </div>
@@ -41,25 +67,25 @@ const Login = () => {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                required
                 className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
               />
             </div>
 
-            <div className="space-y-2 pt-2">
+            {error && (
+              <p className="text-sm text-destructive text-center">{error}</p>
+            )}
+
+            <div className="pt-2">
               <button
-                onClick={() => navigate("/aluno")}
-                className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+                type="submit"
+                disabled={loading}
+                className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
               >
-                Entrar como aluno
-              </button>
-              <button
-                onClick={() => navigate("/professor")}
-                className="w-full h-11 rounded-lg bg-secondary text-secondary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
-              >
-                Entrar como professor
+                {loading ? "Entrando..." : "Entrar"}
               </button>
             </div>
-          </div>
+          </form>
 
           <p className="text-center text-xs text-muted-foreground">
             Plataforma do CEL — Centro de Estudo de Línguas

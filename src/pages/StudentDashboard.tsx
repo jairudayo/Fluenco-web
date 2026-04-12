@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import ProgressBar from "@/components/ProgressBar";
 import { currentStudent, pendingActivities, dailyLessons, classRanking } from "@/data/mockData";
+import { useAuth } from "@/contexts/AuthContext";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();

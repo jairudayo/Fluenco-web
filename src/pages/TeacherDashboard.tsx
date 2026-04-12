@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import { teacherData } from "@/data/mockData";
+import { useAuth } from "@/contexts/AuthContext";
 
 const TeacherDashboard = () => {
   const navigate = useNavigate();
