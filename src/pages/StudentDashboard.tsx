@@ -17,7 +17,7 @@ const StudentDashboard = () => {
     <div className="min-h-screen bg-background">
       <Header
         rightContent={
-          <button onClick={handleLogout} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <button onClick={handleLogout} className="text-sm text-primary-foreground/80 hover:text-primary-foreground transition-colors">
             Sair
           </button>
         }
@@ -34,9 +34,13 @@ const StudentDashboard = () => {
               <p className="text-xs text-muted-foreground">Francês 2B — Tarde</p>
             </div>
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <span title="Streak">🔥 {currentStudent.streak} dias</span>
-            <span title="Francs" className="font-semibold">💰 {currentStudent.francs} Francs</span>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-streak-bg px-3 py-1 text-streak-text font-semibold text-xs">
+              🔥 {currentStudent.streak} dias
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-francs-bg px-3 py-1 text-francs-text font-semibold text-xs">
+              💰 {currentStudent.francs} Francs
+            </span>
           </div>
         </div>
 
@@ -52,7 +56,7 @@ const StudentDashboard = () => {
                 </div>
                 <Link
                   to={`/aluno/atividade/${act.id}`}
-                  className="shrink-0 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+                  className="shrink-0 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:bg-accent-hover transition-colors"
                 >
                   Responder
                 </Link>
@@ -92,7 +96,7 @@ const StudentDashboard = () => {
           <div className="fluenco-card divide-y divide-border">
             {classRanking.map((student) => (
               <div key={student.position} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <span className={`w-6 text-center font-bold text-sm ${student.position <= 3 ? "text-primary" : "text-muted-foreground"}`}>
+                <span className={`w-6 text-center font-bold text-sm ${student.position <= 3 ? "text-accent" : "text-muted-foreground"}`}>
                   {student.position}º
                 </span>
                 <div className="h-8 w-8 rounded-full bg-muted text-muted-foreground font-semibold flex items-center justify-center text-xs">

@@ -25,7 +25,7 @@ const StudentActivity = () => {
     const ans = answers[q.id];
     if (q.type === "multiple_choice") return ans === q.correct;
     if (q.type === "fill_blank") return typeof ans === "string" && ans.toLowerCase().trim() === q.correct?.toLowerCase();
-    return true; // open answer always "correct"
+    return true;
   }).length;
 
   if (finished) {
@@ -37,7 +37,7 @@ const StudentActivity = () => {
           <div className="text-5xl">{score >= 70 ? "🎉" : "📚"}</div>
           <h1 className="text-2xl font-bold">Resultado</h1>
           <div className="fluenco-card space-y-3">
-            <p className="text-4xl font-bold text-primary">{score}%</p>
+            <p className="text-4xl font-bold text-accent">{score}%</p>
             <p className="text-sm text-muted-foreground">
               {correctCount} de {activityQuestions.length} questões corretas
             </p>
@@ -47,7 +47,7 @@ const StudentActivity = () => {
           </div>
           <button
             onClick={() => navigate("/aluno")}
-            className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+            className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors"
           >
             Voltar ao dashboard
           </button>
@@ -60,7 +60,7 @@ const StudentActivity = () => {
     <div className="min-h-screen bg-background">
       <Header
         rightContent={
-          <button onClick={() => navigate("/aluno")} className="text-sm text-muted-foreground hover:text-foreground">
+          <button onClick={() => navigate("/aluno")} className="text-sm text-primary-foreground/80 hover:text-primary-foreground">
             ← Voltar
           </button>
         }
@@ -118,7 +118,7 @@ const StudentActivity = () => {
 
         <button
           onClick={handleNext}
-          className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+          className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors"
         >
           {currentQ < activityQuestions.length - 1 ? "Próxima" : "Finalizar"}
         </button>
