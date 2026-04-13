@@ -5,14 +5,12 @@ import Header from "@/components/Header";
 
 const Login = () => {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { signIn } = useAuth();
 
-  // If already logged in, redirect
   if (!authLoading && user && profile) {
     const dest = profile.role === "professor" ? "/professor" : "/aluno";
     navigate(dest, { replace: true });
@@ -25,7 +23,7 @@ const Login = () => {
     try {
       const { role } = await signIn(email, password);
       navigate(role === "professor" ? "/professor" : "/aluno", { replace: true });
-    } catch (err: any) {
+    } catch {
       setError("E-mail ou senha incorretos");
     } finally {
       setLoading(false);
@@ -48,7 +46,7 @@ const Login = () => {
 
           <form onSubmit={handleSubmit} className="fluenco-card space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="email">E-mail</label>
+              <label className="text-sm font-semibold" htmlFor="email">E-mail</label>
               <input
                 id="email"
                 type="email"
@@ -60,7 +58,7 @@ const Login = () => {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium" htmlFor="password">Senha</label>
+              <label className="text-sm font-semibold" htmlFor="password">Senha</label>
               <input
                 id="password"
                 type="password"
@@ -80,7 +78,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors disabled:opacity-50"
               >
                 {loading ? "Entrando..." : "Entrar"}
               </button>
