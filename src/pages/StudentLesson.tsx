@@ -43,7 +43,7 @@ const StudentLesson = () => {
           <div className="text-5xl">{lessonScenario.icon}</div>
           <h1 className="text-2xl font-bold">{lessonScenario.title} — Completo!</h1>
           <div className="fluenco-card space-y-3">
-            <p className="text-4xl font-bold text-primary">{score}/{phases.length}</p>
+            <p className="text-4xl font-bold text-accent">{score}/{phases.length}</p>
             <p className="text-sm text-muted-foreground">respostas corretas</p>
             <p className="text-sm font-medium">
               +{score * 25} Francs ganhos! 💰
@@ -51,7 +51,7 @@ const StudentLesson = () => {
           </div>
           <button
             onClick={() => navigate("/aluno")}
-            className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+            className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors"
           >
             Voltar ao dashboard
           </button>
@@ -64,7 +64,7 @@ const StudentLesson = () => {
     <div className="min-h-screen bg-background">
       <Header
         rightContent={
-          <button onClick={() => navigate("/aluno")} className="text-sm text-muted-foreground hover:text-foreground">
+          <button onClick={() => navigate("/aluno")} className="text-sm text-primary-foreground/80 hover:text-primary-foreground">
             ← Voltar
           </button>
         }
@@ -89,8 +89,8 @@ const StudentLesson = () => {
             {phase.options.map((opt, i) => {
               let style = "border-border hover:border-primary/30";
               if (showFeedback) {
-                if (opt.correct) style = "border-green-500 bg-green-50 text-green-700 font-medium";
-                else if (i === selected) style = "border-red-400 bg-red-50 text-red-600";
+                if (opt.correct) style = "border-success bg-success/10 text-success font-medium";
+                else if (i === selected) style = "border-destructive bg-destructive/10 text-destructive";
                 else style = "border-border opacity-50";
               } else if (i === selected) {
                 style = "border-primary bg-primary/5";
@@ -112,7 +112,7 @@ const StudentLesson = () => {
         {showFeedback && (
           <button
             onClick={handleNext}
-            className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
+            className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors"
           >
             {currentPhase < phases.length - 1 ? "Próxima fase" : "Finalizar lição"}
           </button>

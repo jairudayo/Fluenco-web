@@ -2,53 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
-    --background: 60 7% 97%;
-    --foreground: 220 20% 15%;
+    --background: 224 33% 97%;
+    --foreground: 240 33% 14%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 20% 15%;
+    --card-foreground: 240 33% 14%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 20% 15%;
+    --popover-foreground: 240 33% 14%;
 
-    --primary: 160 70% 37%;
+    --primary: 221 66% 33%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 245 44% 50%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 224 33% 97%;
+    --secondary-foreground: 240 33% 14%;
 
-    --muted: 60 5% 92%;
-    --muted-foreground: 220 10% 46%;
+    --muted: 224 30% 92%;
+    --muted-foreground: 220 20% 45%;
 
-    --accent: 245 44% 50%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 37 90% 55%;
+    --accent-foreground: 240 33% 14%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 160 70% 37%;
+    --border: 224 30% 90%;
+    --input: 224 30% 90%;
+    --ring: 221 66% 33%;
 
     --radius: 0.75rem;
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 160 70% 37%;
+    --sidebar-primary: 221 66% 33%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 4.8% 95.9%;
     --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 160 70% 37%;
+    --sidebar-border: 224 30% 90%;
+    --sidebar-ring: 221 66% 33%;
 
-    --success: 145 63% 42%;
+    --success: 142 71% 45%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
+    --warning: 37 90% 55%;
+    --warning-foreground: 240 33% 14%;
+
+    --primary-hover: 221 65% 25%;
+    --accent-hover: 33 77% 47%;
+    --streak-bg: 40 95% 93%;
+    --streak-text: 33 77% 47%;
+    --francs-bg: 224 50% 94%;
+    --francs-text: 221 66% 33%;
   }
 }
 
