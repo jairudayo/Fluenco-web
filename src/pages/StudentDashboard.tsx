@@ -1,17 +1,92 @@
+import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import ProgressBar from "@/components/ProgressBar";
-import { currentStudent, pendingActivities, dailyLessons, classRanking } from "@/data/mockData";
 import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { Skeleton } from "@/components/ui/skeleton";
+import { format } from "date-fns";
+
+interface Atividade {
+  id: string;
+  titulo: string;
+  prazo: string;
+}
+
+interface RankingItem {
+  id: string;
+  nome: string;
+  francs: number;
+}
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
-  const { signOut } = useAuth();
+  const { signOut, profile } = useAuth();
+
+  const [atividades, setAtividades] = useState<Atividade[]>([]);
+  const [ranking, setRanking] = useState<RankingItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  const fetchData = useCallback(async () => {
+    if (!profile) return;
+    setLoading(true);
+    setError(false);
+
+    try {
+      const today = new Date().toISOString().split("T")[0];
+
+      const [atividadesRes, rankingRes] = await Promise.all([
+        supabase
+          .from("atividades")
+          .select("id, titulo, prazo, entregas(id, status)")
+          .eq("turma_id", profile.turma_id!)
+          .eq("publicada", true)
+          .gte("prazo", today)
+          .order("prazo"),
+        supabase
+          .from("profiles")
+          .select("id, nome, francs")
+          .eq("turma_id", profile.turma_id!)
+          .eq("role", "aluno")
+          .order("francs", { ascending: false })
+          .limit(5),
+      ]);
+
+      if (atividadesRes.error) throw atividadesRes.error;
+      if (rankingRes.error) throw rankingRes.error;
+
+      // Filter: only show activities without a completed delivery by this student
+      const pendentes = (atividadesRes.data || []).filter((a: any) => {
+        const entregas = a.entregas as any[] | null;
+        if (!entregas || entregas.length === 0) return true;
+        return !entregas.some(
+          (e: any) => e.status === "entregue" || e.status === "corrigida"
+        );
+      });
+
+      setAtividades(pendentes);
+      setRanking(rankingRes.data || []);
+    } catch (err) {
+      console.error(err);
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [profile]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const handleLogout = async () => {
     await signOut();
     navigate("/");
   };
+
+  const initials = profile?.nome
+    ? profile.nome.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()
+    : "?";
 
   return (
     <div className="min-h-screen bg-background">
@@ -27,86 +102,99 @@ const StudentDashboard = () => {
         <div className="fluenco-card flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm">
-              {currentStudent.avatar}
+              {initials}
             </div>
             <div>
-              <p className="font-semibold text-sm">{currentStudent.name}</p>
-              <p className="text-xs text-muted-foreground">Francês 2B — Tarde</p>
+              <p className="font-semibold text-sm text-foreground">{profile?.nome}</p>
+              <p className="text-xs text-muted-foreground">Aluno</p>
             </div>
           </div>
           <div className="flex items-center gap-3 text-sm">
             <span className="inline-flex items-center gap-1 rounded-full bg-streak-bg px-3 py-1 text-streak-text font-semibold text-xs">
-              🔥 {currentStudent.streak} dias
+              🔥 {profile?.streak ?? 0} dias
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-francs-bg px-3 py-1 text-francs-text font-semibold text-xs">
-              💰 {currentStudent.francs} Francs
+              💰 {profile?.francs ?? 0} Francs
             </span>
           </div>
         </div>
 
+        {/* Error banner */}
+        {error && (
+          <div className="rounded-xl bg-streak-bg border border-accent p-3 flex items-center justify-between">
+            <p className="text-sm text-streak-text">Não foi possível carregar os dados. Tente novamente.</p>
+            <button onClick={fetchData} className="text-xs font-semibold text-accent hover:underline">
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
         {/* Pending activities */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold">Atividades pendentes</h2>
-          <div className="space-y-2">
-            {pendingActivities.map((act) => (
-              <div key={act.id} className="fluenco-card flex items-center justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm truncate">{act.title}</p>
-                  <p className="text-xs text-muted-foreground">{act.teacher} · Prazo: {act.deadline}</p>
-                </div>
-                <Link
-                  to={`/aluno/atividade/${act.id}`}
-                  className="shrink-0 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:bg-accent-hover transition-colors"
-                >
-                  Responder
-                </Link>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Daily lessons */}
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold">Lições do dia</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {dailyLessons.map((lesson) => (
-              <div key={lesson.id} className="fluenco-card space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl">{lesson.icon}</span>
-                  <div>
-                    <p className="font-semibold text-sm">{lesson.title}</p>
-                    <p className="text-xs text-muted-foreground">{lesson.description}</p>
+          <h2 className="text-lg font-bold text-foreground">Atividades pendentes</h2>
+          {loading ? (
+            <div className="space-y-2">
+              {[1, 2].map((i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+            </div>
+          ) : atividades.length === 0 ? (
+            <div className="fluenco-card text-center py-6">
+              <p className="text-sm text-muted-foreground">Nenhuma atividade pendente. Aproveite para praticar nas lições!</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {atividades.map((act) => (
+                <div key={act.id} className="fluenco-card flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-sm truncate text-foreground">{act.titulo}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Prazo: {format(new Date(act.prazo + "T00:00:00"), "dd/MM/yyyy")}
+                    </p>
                   </div>
+                  <Link
+                    to={`/aluno/atividade/${act.id}`}
+                    className="shrink-0 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:bg-accent-hover transition-colors"
+                  >
+                    Responder
+                  </Link>
                 </div>
-                <ProgressBar value={lesson.progress} />
-                <Link
-                  to="/aluno/licao/au-marche"
-                  className="block w-full text-center rounded-lg border border-primary py-2 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors"
-                >
-                  {lesson.progress > 0 ? "Continuar" : "Começar"}
-                </Link>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
 
-        {/* Class ranking */}
+        {/* Ranking */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold">Ranking da turma</h2>
-          <div className="fluenco-card divide-y divide-border">
-            {classRanking.map((student) => (
-              <div key={student.position} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-                <span className={`w-6 text-center font-bold text-sm ${student.position <= 3 ? "text-accent" : "text-muted-foreground"}`}>
-                  {student.position}º
-                </span>
-                <div className="h-8 w-8 rounded-full bg-muted text-muted-foreground font-semibold flex items-center justify-center text-xs">
-                  {student.avatar}
-                </div>
-                <span className="flex-1 text-sm font-medium">{student.name}</span>
-                <span className="text-sm font-semibold text-primary">{student.points} pts</span>
-              </div>
-            ))}
-          </div>
+          <h2 className="text-lg font-bold text-foreground">Ranking da turma</h2>
+          {loading ? (
+            <Skeleton className="h-48 w-full rounded-xl" />
+          ) : ranking.length === 0 ? (
+            <div className="fluenco-card text-center py-6">
+              <p className="text-sm text-muted-foreground">Nenhum dado de ranking disponível.</p>
+            </div>
+          ) : (
+            <div className="fluenco-card divide-y divide-border">
+              {ranking.map((student, idx) => {
+                const isMe = student.id === profile?.id;
+                return (
+                  <div
+                    key={student.id}
+                    className={`flex items-center gap-3 py-3 first:pt-0 last:pb-0 ${isMe ? "bg-primary/5 -mx-4 px-4 rounded-lg" : ""}`}
+                  >
+                    <span className={`w-6 text-center font-bold text-sm ${idx < 3 ? "text-accent" : "text-muted-foreground"}`}>
+                      {idx + 1}º
+                    </span>
+                    <div className="h-8 w-8 rounded-full bg-muted text-muted-foreground font-semibold flex items-center justify-center text-xs">
+                      {student.nome.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                    </div>
+                    <span className={`flex-1 text-sm ${isMe ? "font-bold text-foreground" : "font-medium text-foreground"}`}>
+                      {student.nome} {isMe && "(você)"}
+                    </span>
+                    <span className="text-sm font-semibold text-primary">{student.francs} pts</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       </main>
     </div>
