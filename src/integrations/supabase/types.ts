@@ -423,6 +423,10 @@ export type Database = {
     Functions: {
       get_user_role: { Args: { _user_id: string }; Returns: string }
       get_user_turma: { Args: { _user_id: string }; Returns: string }
+      incrementar_francs: {
+        Args: { aluno_id: string; quantidade: number }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
