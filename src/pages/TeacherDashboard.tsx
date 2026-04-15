@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format, isPast } from "date-fns";
+import { Eye } from "lucide-react";
 
 interface Turma {
   id: string;
@@ -21,6 +22,7 @@ interface Atividade {
   turma_id: string;
   entregas_count: number;
   total_alunos: number;
+  pendentes_correcao: number;
 }
 
 const TeacherDashboard = () => {
@@ -71,16 +73,38 @@ const TeacherDashboard = () => {
       // Map atividades with turma student count
       const turmaCountMap = new Map(turmasWithCount.map((t) => [t.id, t.alunoCount]));
 
-      const mapped: Atividade[] = (atvsData || []).map((a: any) => ({
-        id: a.id,
-        titulo: a.titulo,
-        prazo: a.prazo,
-        publicada: a.publicada,
-        turma_nome: a.turmas?.nome || "",
-        turma_id: a.turma_id,
-        entregas_count: a.entregas?.[0]?.count || 0,
-        total_alunos: turmaCountMap.get(a.turma_id) || 0,
-      }));
+      // For each activity, count pending corrections (open questions with correta = null)
+      const mapped: Atividade[] = await Promise.all(
+        (atvsData || []).map(async (a: any) => {
+          // Get entregas ids for this activity
+          const { data: entregasIds } = await supabase
+            .from("entregas")
+            .select("id")
+            .eq("atividade_id", a.id);
+
+          let pendentesCorrecao = 0;
+          if (entregasIds && entregasIds.length > 0) {
+            const { count } = await supabase
+              .from("respostas")
+              .select("*", { count: "exact", head: true })
+              .is("correta", null)
+              .in("entrega_id", entregasIds.map((e) => e.id));
+            pendentesCorrecao = count || 0;
+          }
+
+          return {
+            id: a.id,
+            titulo: a.titulo,
+            prazo: a.prazo,
+            publicada: a.publicada,
+            turma_nome: a.turmas?.nome || "",
+            turma_id: a.turma_id,
+            entregas_count: a.entregas?.[0]?.count || 0,
+            total_alunos: turmaCountMap.get(a.turma_id) || 0,
+            pendentes_correcao: pendentesCorrecao,
+          };
+        })
+      );
       setAtividades(mapped);
     } catch {
       setError("Não foi possível carregar os dados. Tente novamente.");
@@ -228,6 +252,26 @@ const TeacherDashboard = () => {
                         </span>
                       </div>
                     </div>
+                    {/* Correction badge */}
+                    {act.entregas_count > 0 && (
+                      <div className="flex items-center justify-between">
+                        {act.pendentes_correcao > 0 ? (
+                          <span className="rounded-full bg-streak-bg px-2.5 py-1 text-xs font-medium text-streak-text">
+                            {act.pendentes_correcao} aguardando correção
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
+                            Todas corrigidas
+                          </span>
+                        )}
+                        <Link
+                          to={`/professor/atividade/${act.id}/entregas`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                        >
+                          <Eye className="h-3.5 w-3.5" /> Ver entregas
+                        </Link>
+                      </div>
+                    )}
                     <div className="h-2 w-full rounded-full bg-muted">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${

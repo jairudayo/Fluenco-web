@@ -11,6 +11,7 @@ import StudentActivity from "./pages/StudentActivity";
 import StudentLesson from "./pages/StudentLesson";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import CreateActivity from "./pages/CreateActivity";
+import TeacherSubmissions from "./pages/TeacherSubmissions";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -29,6 +30,7 @@ const App = () => (
             <Route path="/aluno/licao/:id" element={<ProtectedRoute role="aluno"><StudentLesson /></ProtectedRoute>} />
             <Route path="/professor" element={<ProtectedRoute role="professor"><TeacherDashboard /></ProtectedRoute>} />
             <Route path="/professor/nova-atividade" element={<ProtectedRoute role="professor"><CreateActivity /></ProtectedRoute>} />
+            <Route path="/professor/atividade/:atividadeId/entregas" element={<ProtectedRoute role="professor"><TeacherSubmissions /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
