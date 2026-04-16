@@ -19,12 +19,23 @@ interface RankingItem {
   francs: number;
 }
 
+interface CenarioCard {
+  id: string;
+  slug: string;
+  titulo: string;
+  descricao: string | null;
+  totalFases: number;
+  ultimaFase: number;
+  concluido: boolean;
+}
+
 const StudentDashboard = () => {
   const navigate = useNavigate();
   const { signOut, profile } = useAuth();
 
   const [atividades, setAtividades] = useState<Atividade[]>([]);
   const [ranking, setRanking] = useState<RankingItem[]>([]);
+  const [cenarios, setCenarios] = useState<CenarioCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
