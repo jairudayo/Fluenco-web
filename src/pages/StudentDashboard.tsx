@@ -47,7 +47,7 @@ const StudentDashboard = () => {
     try {
       const today = new Date().toISOString().split("T")[0];
 
-      const [atividadesRes, rankingRes] = await Promise.all([
+      const [atividadesRes, rankingRes, cenariosRes, progressoRes] = await Promise.all([
         supabase
           .from("atividades")
           .select("id, titulo, prazo, entregas(id, status)")
@@ -62,10 +62,21 @@ const StudentDashboard = () => {
           .eq("role", "aluno")
           .order("francs", { ascending: false })
           .limit(5),
+        supabase
+          .from("cenarios")
+          .select("id, slug, titulo, descricao, ordem, fases(id)")
+          .eq("ativo", true)
+          .order("ordem"),
+        supabase
+          .from("progresso_aluno")
+          .select("cenario_id, ultima_fase_concluida, concluido")
+          .eq("aluno_id", profile.id),
       ]);
 
       if (atividadesRes.error) throw atividadesRes.error;
       if (rankingRes.error) throw rankingRes.error;
+      if (cenariosRes.error) throw cenariosRes.error;
+      if (progressoRes.error) throw progressoRes.error;
 
       // Filter: only show activities without a completed delivery by this student
       const pendentes = (atividadesRes.data || []).filter((a: any) => {
@@ -76,8 +87,25 @@ const StudentDashboard = () => {
         );
       });
 
+      const progressoMap = new Map(
+        (progressoRes.data || []).map((p: any) => [p.cenario_id, p])
+      );
+      const cenariosMapeados: CenarioCard[] = (cenariosRes.data || []).map((c: any) => {
+        const prog = progressoMap.get(c.id);
+        return {
+          id: c.id,
+          slug: c.slug,
+          titulo: c.titulo,
+          descricao: c.descricao,
+          totalFases: c.fases?.length ?? 0,
+          ultimaFase: prog?.ultima_fase_concluida ?? 0,
+          concluido: prog?.concluido ?? false,
+        };
+      });
+
       setAtividades(pendentes);
       setRanking(rankingRes.data || []);
+      setCenarios(cenariosMapeados);
     } catch (err) {
       console.error(err);
       setError(true);
