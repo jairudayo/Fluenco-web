@@ -28,6 +28,7 @@ const App = () => (
             <Route path="/aluno" element={<ProtectedRoute role="aluno"><StudentDashboard /></ProtectedRoute>} />
             <Route path="/aluno/atividade/:id" element={<ProtectedRoute role="aluno"><StudentActivity /></ProtectedRoute>} />
             <Route path="/aluno/licao/:id" element={<ProtectedRoute role="aluno"><StudentLesson /></ProtectedRoute>} />
+            <Route path="/aluno/licao/slug/:slug" element={<ProtectedRoute role="aluno"><StudentLesson /></ProtectedRoute>} />
             <Route path="/professor" element={<ProtectedRoute role="professor"><TeacherDashboard /></ProtectedRoute>} />
             <Route path="/professor/nova-atividade" element={<ProtectedRoute role="professor"><CreateActivity /></ProtectedRoute>} />
             <Route path="/professor/atividade/:atividadeId/entregas" element={<ProtectedRoute role="professor"><TeacherSubmissions /></ProtectedRoute>} />
