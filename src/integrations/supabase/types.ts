@@ -43,6 +43,45 @@ export type Database = {
           },
         ]
       }
+      aluno_itens: {
+        Row: {
+          aluno_id: string
+          ativo: boolean
+          comprado_em: string
+          id: string
+          item_id: string
+        }
+        Insert: {
+          aluno_id: string
+          ativo?: boolean
+          comprado_em?: string
+          id?: string
+          item_id: string
+        }
+        Update: {
+          aluno_id?: string
+          ativo?: boolean
+          comprado_em?: string
+          id?: string
+          item_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "aluno_itens_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "aluno_itens_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "loja_itens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       atividades: {
         Row: {
           criado_em: string
@@ -218,32 +257,74 @@ export type Database = {
           },
         ]
       }
+      loja_itens: {
+        Row: {
+          ativo: boolean
+          descricao: string | null
+          id: string
+          nome: string
+          ordem: number
+          preco: number
+          preview: string
+          tipo: string
+        }
+        Insert: {
+          ativo?: boolean
+          descricao?: string | null
+          id?: string
+          nome: string
+          ordem: number
+          preco: number
+          preview: string
+          tipo: string
+        }
+        Update: {
+          ativo?: boolean
+          descricao?: string | null
+          id?: string
+          nome?: string
+          ordem?: number
+          preco?: number
+          preview?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          avatar_equipado: string
           criado_em: string
           francs: number
           id: string
+          moldura_equipada: string
           nome: string
+          protecoes_streak: number
           role: string
           streak: number
           turma_id: string | null
           ultimo_acesso: string | null
         }
         Insert: {
+          avatar_equipado?: string
           criado_em?: string
           francs?: number
           id: string
+          moldura_equipada?: string
           nome?: string
+          protecoes_streak?: number
           role?: string
           streak?: number
           turma_id?: string | null
           ultimo_acesso?: string | null
         }
         Update: {
+          avatar_equipado?: string
           criado_em?: string
           francs?: number
           id?: string
+          moldura_equipada?: string
           nome?: string
+          protecoes_streak?: number
           role?: string
           streak?: number
           turma_id?: string | null
@@ -336,6 +417,48 @@ export type Database = {
           },
         ]
       }
+      ranking_semanal: {
+        Row: {
+          aluno_id: string
+          id: string
+          pontos: number
+          posicao: number | null
+          semana_inicio: string
+          turma_id: string
+        }
+        Insert: {
+          aluno_id: string
+          id?: string
+          pontos?: number
+          posicao?: number | null
+          semana_inicio: string
+          turma_id: string
+        }
+        Update: {
+          aluno_id?: string
+          id?: string
+          pontos?: number
+          posicao?: number | null
+          semana_inicio?: string
+          turma_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ranking_semanal_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ranking_semanal_turma_id_fkey"
+            columns: ["turma_id"]
+            isOneToOne: false
+            referencedRelation: "turmas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       respostas: {
         Row: {
           correta: boolean | null
@@ -421,10 +544,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      atualizar_posicoes_ranking: {
+        Args: { p_turma_id: string }
+        Returns: undefined
+      }
       get_user_role: { Args: { _user_id: string }; Returns: string }
       get_user_turma: { Args: { _user_id: string }; Returns: string }
       incrementar_francs: {
         Args: { aluno_id: string; quantidade: number }
+        Returns: undefined
+      }
+      registrar_pontos_ranking: {
+        Args: { p_aluno_id: string; p_pontos: number; p_turma_id: string }
         Returns: undefined
       }
     }

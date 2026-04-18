@@ -9,6 +9,9 @@ import Login from "./pages/Login";
 import StudentDashboard from "./pages/StudentDashboard";
 import StudentActivity from "./pages/StudentActivity";
 import StudentLesson from "./pages/StudentLesson";
+import StudentLessons from "./pages/StudentLessons";
+import StudentRanking from "./pages/StudentRanking";
+import StudentShop from "./pages/StudentShop";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import CreateActivity from "./pages/CreateActivity";
 import TeacherSubmissions from "./pages/TeacherSubmissions";
@@ -27,7 +30,10 @@ const App = () => (
             <Route path="/" element={<Login />} />
             <Route path="/aluno" element={<ProtectedRoute role="aluno"><StudentDashboard /></ProtectedRoute>} />
             <Route path="/aluno/atividade/:id" element={<ProtectedRoute role="aluno"><StudentActivity /></ProtectedRoute>} />
+            <Route path="/aluno/licoes" element={<ProtectedRoute role="aluno"><StudentLessons /></ProtectedRoute>} />
             <Route path="/aluno/licao/:id" element={<ProtectedRoute role="aluno"><StudentLesson /></ProtectedRoute>} />
+            <Route path="/aluno/ranking" element={<ProtectedRoute role="aluno"><StudentRanking /></ProtectedRoute>} />
+            <Route path="/aluno/loja" element={<ProtectedRoute role="aluno"><StudentShop /></ProtectedRoute>} />
             <Route path="/professor" element={<ProtectedRoute role="professor"><TeacherDashboard /></ProtectedRoute>} />
             <Route path="/professor/nova-atividade" element={<ProtectedRoute role="professor"><CreateActivity /></ProtectedRoute>} />
             <Route path="/professor/atividade/:atividadeId/entregas" element={<ProtectedRoute role="professor"><TeacherSubmissions /></ProtectedRoute>} />
