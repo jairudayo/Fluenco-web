@@ -149,10 +149,11 @@ const StudentShop = () => {
 
       const campo: "avatar_equipado" | "moldura_equipada" =
         item.tipo === "avatar" ? "avatar_equipado" : "moldura_equipada";
-      await supabase
-        .from("profiles")
-        .update({ [campo]: item.preview })
-        .eq("id", profile.id);
+      const patchProfile =
+        campo === "avatar_equipado"
+          ? { avatar_equipado: item.preview }
+          : { moldura_equipada: item.preview };
+      await supabase.from("profiles").update(patchProfile).eq("id", profile.id);
 
       setComprados((c) =>
         c.map((it) => {
@@ -161,7 +162,7 @@ const StudentShop = () => {
           return it;
         })
       );
-      updateProfile({ [campo]: item.preview } as any);
+      updateProfile(patchProfile);
       toast.success("Item equipado!");
     } catch (e) {
       console.error(e);
