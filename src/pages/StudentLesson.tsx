@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { atualizarStreak } from "@/lib/licao-utils";
+import { registrarPontosRanking } from "@/lib/ranking-utils";
 import FaseDialogo from "@/components/licao/FaseDialogo";
 import FaseMultiplaEscolha from "@/components/licao/FaseMultiplaEscolha";
 import FaseLacuna from "@/components/licao/FaseLacuna";
@@ -133,10 +134,13 @@ const StudentLesson = () => {
           quantidade: francsGanhos,
         });
 
+        await registrarPontosRanking(profile.id, profile.turma_id, francsGanhos);
+
         await atualizarStreak({
           id: profile.id,
           streak: profile.streak,
           ultimo_acesso: profile.ultimo_acesso,
+          protecoes_streak: profile.protecoes_streak,
         });
       } catch (e) {
         console.error("Erro ao salvar progresso:", e);
