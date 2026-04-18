@@ -2,10 +2,12 @@ import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import ProgressBar from "@/components/ProgressBar";
+import StudentBottomNav from "@/components/StudentBottomNav";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
+import { molduraClasses } from "@/lib/ranking-utils";
 
 interface Atividade {
   id: string;
@@ -128,7 +130,7 @@ const StudentDashboard = () => {
     : "?";
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-20">
       <Header
         rightContent={
           <button onClick={handleLogout} className="text-sm text-primary-foreground/80 hover:text-primary-foreground transition-colors">
@@ -140,15 +142,20 @@ const StudentDashboard = () => {
         {/* Student info bar */}
         <div className="fluenco-card flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm">
-              {initials}
+            <div className={`h-10 w-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-base ${molduraClasses(profile?.moldura_equipada)}`}>
+              {profile?.avatar_equipado || initials}
             </div>
             <div>
               <p className="font-semibold text-sm text-foreground">{profile?.nome}</p>
               <p className="text-xs text-muted-foreground">Aluno</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-2 text-sm flex-wrap justify-end">
+            {(profile?.protecoes_streak ?? 0) > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-foreground font-semibold text-xs">
+                🛡️ {profile?.protecoes_streak}
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 rounded-full bg-streak-bg px-3 py-1 text-streak-text font-semibold text-xs">
               🔥 {profile?.streak ?? 0} dias
             </span>
@@ -299,6 +306,7 @@ const StudentDashboard = () => {
           )}
         </section>
       </main>
+      <StudentBottomNav />
     </div>
   );
 };
