@@ -6,6 +6,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
+import { registrarPontosRanking } from "@/lib/ranking-utils";
+import { atualizarStreak } from "@/lib/licao-utils";
 
 /* ─── Types ─── */
 interface Alternativa {
@@ -268,18 +270,16 @@ const StudentActivity = () => {
         .update({ francs: (profile.francs ?? 0) + pontuacaoTotal })
         .eq("id", profile.id);
 
-      // Step 4: update streak
-      const hoje = new Date().toISOString().split("T")[0];
-      const ultimoAcesso = profile.ultimo_acesso;
+      // Step 3.1: registra pontos no ranking semanal
+      await registrarPontosRanking(profile.id, profile.turma_id, pontuacaoTotal);
 
-      if (ultimoAcesso !== hoje) {
-        const ontem = new Date(Date.now() - 86400000).toISOString().split("T")[0];
-        const novoStreak = ultimoAcesso === ontem ? (profile.streak ?? 0) + 1 : 1;
-        await supabase
-          .from("profiles")
-          .update({ streak: novoStreak, ultimo_acesso: hoje })
-          .eq("id", profile.id);
-      }
+      // Step 4: streak (com proteção)
+      await atualizarStreak({
+        id: profile.id,
+        streak: profile.streak ?? 0,
+        ultimo_acesso: profile.ultimo_acesso,
+        protecoes_streak: profile.protecoes_streak,
+      });
 
       setResultado({
         pontuacao: pontuacaoTotal,
