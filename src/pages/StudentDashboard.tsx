@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
 import ProgressBar from "@/components/ProgressBar";
 import StudentBottomNav from "@/components/StudentBottomNav";
+import StreakRiskBanner from "@/components/StreakRiskBanner";
+import StreakResetModal from "@/components/StreakResetModal";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -40,6 +42,29 @@ const StudentDashboard = () => {
   const [cenarios, setCenarios] = useState<CenarioCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+
+  const hoje = new Date().toISOString().split("T")[0];
+  const ontem = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+  const streakEmRisco =
+    !!profile && profile.ultimo_acesso === ontem && profile.streak > 0;
+
+  // Show "streak zerado" modal once per session if applicable
+  useEffect(() => {
+    if (!profile) return;
+    const jaExibiu = sessionStorage.getItem("streak_modal_exibido");
+    if (jaExibiu) return;
+    if (
+      profile.ultimo_acesso &&
+      profile.ultimo_acesso !== hoje &&
+      profile.ultimo_acesso !== ontem &&
+      profile.streak === 0
+    ) {
+      // streak was reset previously — show informational modal
+      setResetModalOpen(true);
+      sessionStorage.setItem("streak_modal_exibido", "true");
+    }
+  }, [profile, hoje, ontem]);
 
   const fetchData = useCallback(async () => {
     if (!profile) return;
@@ -133,18 +158,37 @@ const StudentDashboard = () => {
     <div className="min-h-screen bg-background pb-20">
       <Header
         rightContent={
-          <button onClick={handleLogout} className="text-sm text-primary-foreground/80 hover:text-primary-foreground transition-colors">
-            Sair
-          </button>
+          <>
+            <Link
+              to="/aluno/perfil"
+              aria-label="Ver meu perfil"
+              className={`h-9 w-9 rounded-full bg-white/15 text-white font-bold flex items-center justify-center text-base hover:bg-white/25 transition-colors ${molduraClasses(profile?.moldura_equipada)}`}
+            >
+              {profile?.avatar_equipado || initials}
+            </Link>
+            <button onClick={handleLogout} className="text-sm text-primary-foreground/80 hover:text-primary-foreground transition-colors">
+              Sair
+            </button>
+          </>
         }
       />
+      <StreakResetModal
+        open={resetModalOpen}
+        onOpenChange={setResetModalOpen}
+        streakAnterior={0}
+      />
       <main className="container py-6 space-y-6 max-w-2xl">
+        {streakEmRisco && profile && <StreakRiskBanner streak={profile.streak} />}
+
         {/* Student info bar */}
         <div className="fluenco-card flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`h-10 w-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-base ${molduraClasses(profile?.moldura_equipada)}`}>
+            <Link
+              to="/aluno/perfil"
+              className={`h-10 w-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-base ${molduraClasses(profile?.moldura_equipada)}`}
+            >
               {profile?.avatar_equipado || initials}
-            </div>
+            </Link>
             <div>
               <p className="font-semibold text-sm text-foreground">{profile?.nome}</p>
               <p className="text-xs text-muted-foreground">Aluno</p>
