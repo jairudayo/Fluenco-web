@@ -97,11 +97,16 @@ export default {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.7" },
         },
+        "streak-pulse": {
+          "0%, 100%": { transform: "scale(1)", color: "hsl(var(--streak-text))" },
+          "50%": { transform: "scale(1.3)", color: "hsl(var(--accent))" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "pulse-soft": "pulse-soft 2s ease-in-out infinite",
+        "streak-pulse": "streak-pulse 600ms ease-in-out",
       },
     },
   },
