@@ -1,0 +1,5 @@
+Color palette: 
+deep royal blue (#1B3F8B)
+warm gold/amber (#F5A623)
+
+Typography: geometric sans-serif
