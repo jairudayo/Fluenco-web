@@ -541,7 +541,32 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      alternativas_publicas: {
+        Row: {
+          id: string | null
+          questao_id: string | null
+          texto: string | null
+        }
+        Insert: {
+          id?: string | null
+          questao_id?: string | null
+          texto?: string | null
+        }
+        Update: {
+          id?: string | null
+          questao_id?: string | null
+          texto?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alternativas_questao_id_fkey"
+            columns: ["questao_id"]
+            isOneToOne: false
+            referencedRelation: "questoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       atualizar_posicoes_ranking: {
@@ -557,6 +582,10 @@ export type Database = {
       registrar_pontos_ranking: {
         Args: { p_aluno_id: string; p_pontos: number; p_turma_id: string }
         Returns: undefined
+      }
+      submeter_atividade: {
+        Args: { p_atividade_id: string; p_respostas: Json }
+        Returns: Json
       }
     }
     Enums: {
