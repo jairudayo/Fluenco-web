@@ -6,20 +6,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
-import { registrarPontosRanking } from "@/lib/ranking-utils";
 import { atualizarStreak } from "@/lib/licao-utils";
 
 /* ─── Types ─── */
 interface Alternativa {
   id: string;
   texto: string;
-  correta: boolean;
-}
-
-interface GabaritoLacuna {
-  id: string;
-  resposta_correta: string;
-  aceitar_sem_acento: boolean;
 }
 
 interface Questao {
@@ -29,7 +21,6 @@ interface Questao {
   ordem: number;
   pontos: number;
   alternativas: Alternativa[];
-  gabaritos_lacuna: GabaritoLacuna[];
 }
 
 interface Atividade {
@@ -40,29 +31,15 @@ interface Atividade {
   questoes: Questao[];
 }
 
-interface Resposta {
+interface RespostaResultado {
   questao_id: string;
   resposta_texto: string | null;
   correta: boolean | null;
   pontos_obtidos: number;
-}
-
-interface Entrega {
-  id: string;
-  pontuacao_total: number | null;
-  status: string;
-  respostas: Resposta[];
+  resposta_correta?: string | null;
 }
 
 /* ─── Helpers ─── */
-function normalize(s: string) {
-  return s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
 function shuffleArray<T>(arr: T[]): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -70,34 +47,6 @@ function shuffleArray<T>(arr: T[]): T[] {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
-}
-
-function verificarResposta(q: Questao, resposta: string | undefined): boolean {
-  if (!resposta) return false;
-  if (q.tipo === "multipla_escolha") {
-    const alt = q.alternativas.find((a) => a.id === resposta);
-    return alt?.correta === true;
-  }
-  if (q.tipo === "lacuna") {
-    const gab = q.gabaritos_lacuna[0];
-    if (!gab) return false;
-    const correta = gab.aceitar_sem_acento
-      ? normalize(gab.resposta_correta)
-      : gab.resposta_correta.toLowerCase().trim();
-    const aluno = gab.aceitar_sem_acento ? normalize(resposta) : resposta.toLowerCase().trim();
-    return correta === aluno;
-  }
-  return false;
-}
-
-function getRespostaCorreta(q: Questao): string {
-  if (q.tipo === "multipla_escolha") {
-    return q.alternativas.find((a) => a.correta)?.texto ?? "";
-  }
-  if (q.tipo === "lacuna") {
-    return q.gabaritos_lacuna[0]?.resposta_correta ?? "";
-  }
-  return "";
 }
 
 /* ─── Component ─── */
@@ -111,18 +60,15 @@ const StudentActivity = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  // Answer flow
   const [questaoAtual, setQuestaoAtual] = useState(0);
   const [respostas, setRespostas] = useState<Record<string, string>>({});
-  const [confirmadas, setConfirmadas] = useState<Record<string, boolean>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  // Result
   const [resultado, setResultado] = useState<{
     pontuacao: number;
     maxPontos: number;
     francsGanhos: number;
-    respostas: Resposta[];
+    respostas: RespostaResultado[];
   } | null>(null);
 
   /* ─── Fetch ─── */
@@ -132,7 +78,7 @@ const StudentActivity = () => {
     setError(false);
 
     try {
-      // Check existing delivery
+      // Existing delivery?
       const { data: entregaExistente } = await supabase
         .from("entregas")
         .select("*, respostas(*)")
@@ -140,41 +86,34 @@ const StudentActivity = () => {
         .eq("aluno_id", profile.id)
         .maybeSingle();
 
-      if (entregaExistente && (entregaExistente.status === "entregue" || entregaExistente.status === "corrigida")) {
-        // Load activity for display
-        const { data: atv, error: atvErr } = await supabase
-          .from("atividades")
-          .select("*, turmas(nome), questoes(*, alternativas(*), gabaritos_lacuna(*))")
-          .eq("id", atividadeId)
-          .single();
-        if (atvErr) throw atvErr;
-        const sorted = { ...atv, questoes: [...(atv as any).questoes].sort((a: any, b: any) => a.ordem - b.ordem) } as Atividade;
-        setAtividade(sorted);
+      // Load activity (alternativas via safe view)
+      const { data: atv, error: atvErr } = await supabase
+        .from("atividades")
+        .select("*, turmas(nome), questoes(id, tipo, enunciado, ordem, pontos, alternativas_publicas(id, texto))")
+        .eq("id", atividadeId)
+        .single();
+      if (atvErr) throw atvErr;
 
+      const sorted: Atividade = {
+        ...(atv as any),
+        questoes: [...(atv as any).questoes]
+          .sort((a: any, b: any) => a.ordem - b.ordem)
+          .map((q: any) => ({ ...q, alternativas: q.alternativas_publicas ?? [] })),
+      };
+      setAtividade(sorted);
+
+      if (entregaExistente && (entregaExistente.status === "entregue" || entregaExistente.status === "corrigida")) {
         const maxPts = sorted.questoes.reduce((s, q) => s + q.pontos, 0);
         setResultado({
           pontuacao: entregaExistente.pontuacao_total ?? 0,
           maxPontos: maxPts,
           francsGanhos: entregaExistente.pontuacao_total ?? 0,
-          respostas: (entregaExistente as any).respostas ?? [],
+          respostas: ((entregaExistente as any).respostas ?? []) as RespostaResultado[],
         });
         setLoading(false);
         return;
       }
 
-      // Load activity
-      const { data: atv, error: atvErr } = await supabase
-        .from("atividades")
-        .select("*, turmas(nome), questoes(*, alternativas(*), gabaritos_lacuna(*))")
-        .eq("id", atividadeId)
-        .single();
-
-      if (atvErr) throw atvErr;
-
-      const sorted = { ...atv, questoes: [...(atv as any).questoes].sort((a: any, b: any) => a.ordem - b.ordem) } as Atividade;
-      setAtividade(sorted);
-
-      // Shuffle alternatives
       const shuffled: Record<string, Alternativa[]> = {};
       sorted.questoes.forEach((q) => {
         if (q.tipo === "multipla_escolha") {
@@ -190,36 +129,25 @@ const StudentActivity = () => {
     }
   }, [atividadeId, profile]);
 
-  useEffect(() => {
-    fetchAtividade();
-  }, [fetchAtividade]);
+  useEffect(() => { fetchAtividade(); }, [fetchAtividade]);
 
-  // Prevent accidental back
   useEffect(() => {
     if (resultado || !atividade) return;
-    const handler = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
   }, [resultado, atividade]);
 
-  /* ─── Handlers ─── */
+  /* ─── Flow ─── */
   const questoes = atividade?.questoes ?? [];
   const questao = questoes[questaoAtual];
-  const progress = questoes.length > 0 ? ((questaoAtual + (confirmadas[questao?.id] ? 1 : 0)) / questoes.length) * 100 : 0;
-
-  const handleConfirmar = () => {
-    if (!questao) return;
-    setConfirmadas((p) => ({ ...p, [questao.id]: true }));
-  };
+  const respostaAtual = questao ? respostas[questao.id] : "";
+  const progress = questoes.length > 0 ? ((questaoAtual + (respostaAtual ? 1 : 0)) / questoes.length) * 100 : 0;
 
   const handleProxima = async () => {
     if (questaoAtual < questoes.length - 1) {
       setQuestaoAtual((p) => p + 1);
     } else {
-      // Last question – submit
       await handleSubmit();
     }
   };
@@ -227,53 +155,18 @@ const StudentActivity = () => {
   const handleSubmit = async () => {
     if (!atividade || !profile || submitting) return;
     setSubmitting(true);
-
     try {
-      // Calculate score
-      const pontuacaoTotal = atividade.questoes.reduce((acc, q) => {
-        if (q.tipo === "aberta") return acc;
-        return acc + (verificarResposta(q, respostas[q.id]) ? q.pontos : 0);
-      }, 0);
-
+      const { data, error: rpcErr } = await supabase.rpc("submeter_atividade", {
+        p_atividade_id: atividade.id,
+        p_respostas: respostas as any,
+      });
+      if (rpcErr) throw rpcErr;
+      const payload = data as any;
+      const pontuacaoTotal: number = payload.pontuacao_total ?? 0;
+      const respostasResultado: RespostaResultado[] = payload.respostas ?? [];
       const maxPontos = atividade.questoes.reduce((s, q) => s + q.pontos, 0);
 
-      // Step 1: create entrega
-      const { data: entrega, error: errEnt } = await supabase
-        .from("entregas")
-        .insert({
-          atividade_id: atividade.id,
-          aluno_id: profile.id,
-          status: "entregue",
-          pontuacao_total: pontuacaoTotal,
-          entregue_em: new Date().toISOString(),
-        })
-        .select()
-        .single();
-
-      if (errEnt) throw errEnt;
-
-      // Step 2: save respostas
-      const respostasParaInserir = atividade.questoes.map((q) => ({
-        entrega_id: entrega.id,
-        questao_id: q.id,
-        resposta_texto: respostas[q.id] || "",
-        correta: q.tipo !== "aberta" ? verificarResposta(q, respostas[q.id]) : null,
-        pontos_obtidos: q.tipo !== "aberta" && verificarResposta(q, respostas[q.id]) ? q.pontos : 0,
-      }));
-
-      const { error: errResp } = await supabase.from("respostas").insert(respostasParaInserir);
-      if (errResp) throw errResp;
-
-      // Step 3: update francs
-      await supabase
-        .from("profiles")
-        .update({ francs: (profile.francs ?? 0) + pontuacaoTotal })
-        .eq("id", profile.id);
-
-      // Step 3.1: registra pontos no ranking semanal
-      await registrarPontosRanking(profile.id, profile.turma_id, pontuacaoTotal);
-
-      // Step 4: streak (com proteção)
+      // Streak
       await atualizarStreak({
         id: profile.id,
         streak: profile.streak ?? 0,
@@ -285,12 +178,7 @@ const StudentActivity = () => {
         pontuacao: pontuacaoTotal,
         maxPontos,
         francsGanhos: pontuacaoTotal,
-        respostas: respostasParaInserir.map((r) => ({
-          questao_id: r.questao_id,
-          resposta_texto: r.resposta_texto,
-          correta: r.correta,
-          pontos_obtidos: r.pontos_obtidos,
-        })),
+        respostas: respostasResultado,
       });
 
       toast({ title: "Atividade entregue com sucesso!" });
@@ -338,8 +226,7 @@ const StudentActivity = () => {
     const erros = resultado.respostas.filter((r) => r.correta === false).length;
     const pendentes = resultado.respostas.filter((r) => r.correta === null).length;
 
-    let mensagem = "";
-    let emoji = "";
+    let mensagem = "", emoji = "";
     if (pct === 100) { mensagem = "Incrível! Você gabaritou!"; emoji = "🏆"; }
     else if (pct >= 70) { mensagem = "Muito bem! Você foi ótimo!"; emoji = "🎉"; }
     else if (pct >= 50) { mensagem = "Bom trabalho! Continue praticando!"; emoji = "💪"; }
@@ -358,7 +245,6 @@ const StudentActivity = () => {
             <p className="text-xs text-accent font-semibold">+{resultado.francsGanhos} Francs ganhos {emoji}</p>
           </div>
 
-          {/* Summary cards */}
           <div className="grid grid-cols-3 gap-3">
             <div className="fluenco-card text-center py-3">
               <p className="text-2xl font-bold text-success">{acertos}</p>
@@ -374,7 +260,6 @@ const StudentActivity = () => {
             </div>
           </div>
 
-          {/* Question review */}
           <div className="space-y-2">
             {atividade.questoes.map((q, i) => {
               const r = resultado.respostas.find((r) => r.questao_id === q.id);
@@ -388,8 +273,8 @@ const StudentActivity = () => {
                     <div className="flex-1 min-w-0">
                       <p className="text-xs text-muted-foreground font-medium">Questão {i + 1}</p>
                       <p className="text-sm font-medium text-foreground">{q.enunciado}</p>
-                      {r?.correta === false && (
-                        <p className="text-xs text-success mt-1">Resposta correta: {getRespostaCorreta(q)}</p>
+                      {r?.correta === false && r?.resposta_correta && (
+                        <p className="text-xs text-success mt-1">Resposta correta: {r.resposta_correta}</p>
                       )}
                       {r?.correta === null && (
                         <p className="text-xs text-primary mt-1">Sua professora irá corrigir em breve.</p>
@@ -413,12 +298,7 @@ const StudentActivity = () => {
   }
 
   /* ─── Question Flow ─── */
-  const isConfirmada = confirmadas[questao.id] === true;
-  const respostaAtual = respostas[questao.id];
   const alts = shuffledAlts[questao.id] ?? questao.alternativas;
-
-  // For lacuna: parse enunciado to extract the bracket content
-  const lacunaMatch = questao.tipo === "lacuna" ? questao.enunciado.match(/\[([^\]]+)\]/) : null;
   const enunciadoLacuna = questao.tipo === "lacuna" ? questao.enunciado.replace(/\[[^\]]+\]/, "___") : questao.enunciado;
 
   return (
@@ -431,7 +311,6 @@ const StudentActivity = () => {
         }
       />
       <main className="container py-6 max-w-lg space-y-6">
-        {/* Progress */}
         <div className="space-y-2">
           <div className="flex justify-between text-xs text-muted-foreground">
             <span>Questão {questaoAtual + 1} de {questoes.length}</span>
@@ -440,7 +319,6 @@ const StudentActivity = () => {
           <ProgressBar value={progress} />
         </div>
 
-        {/* Question card */}
         <div className="fluenco-card space-y-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
@@ -453,24 +331,18 @@ const StudentActivity = () => {
             {questao.tipo === "lacuna" ? enunciadoLacuna : questao.enunciado}
           </p>
 
-          {/* Multiple choice */}
           {questao.tipo === "multipla_escolha" && (
             <div className="space-y-2">
               {alts.map((alt) => {
-                let cls = "border-border hover:border-primary/30";
-                if (isConfirmada) {
-                  if (alt.correta) cls = "border-success bg-success/10 text-success";
-                  else if (alt.id === respostaAtual && !alt.correta) cls = "border-destructive bg-destructive/10 text-destructive";
-                  else cls = "border-border opacity-50";
-                } else if (respostaAtual === alt.id) {
-                  cls = "border-primary bg-primary/5 text-primary font-medium";
-                }
-
+                const selected = respostaAtual === alt.id;
+                const cls = selected
+                  ? "border-primary bg-primary/5 text-primary font-medium"
+                  : "border-border hover:border-primary/30";
                 return (
                   <button
                     key={alt.id}
-                    onClick={() => !isConfirmada && setRespostas((p) => ({ ...p, [questao.id]: alt.id }))}
-                    disabled={isConfirmada || submitting}
+                    onClick={() => setRespostas((p) => ({ ...p, [questao.id]: alt.id }))}
+                    disabled={submitting}
                     className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors ${cls}`}
                   >
                     {alt.texto}
@@ -480,71 +352,42 @@ const StudentActivity = () => {
             </div>
           )}
 
-          {/* Fill blank */}
           {questao.tipo === "lacuna" && (
-            <div className="space-y-2">
-              <input
-                type="text"
-                placeholder="Digite sua resposta..."
-                value={respostaAtual || ""}
-                onChange={(e) => !isConfirmada && setRespostas((p) => ({ ...p, [questao.id]: e.target.value }))}
-                disabled={isConfirmada || submitting}
-                className={`flex h-10 w-full rounded-lg border px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors ${
-                  isConfirmada
-                    ? verificarResposta(questao, respostaAtual)
-                      ? "border-success bg-success/10"
-                      : "border-destructive bg-destructive/10"
-                    : "border-input bg-background"
-                }`}
-              />
-              {isConfirmada && !verificarResposta(questao, respostaAtual) && (
-                <p className="text-xs text-success">Resposta correta: {getRespostaCorreta(questao)}</p>
-              )}
-            </div>
+            <input
+              type="text"
+              placeholder="Digite sua resposta..."
+              value={respostaAtual || ""}
+              onChange={(e) => setRespostas((p) => ({ ...p, [questao.id]: e.target.value }))}
+              disabled={submitting}
+              className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
+            />
           )}
 
-          {/* Open answer */}
           {questao.tipo === "aberta" && (
-            <div className="space-y-2">
-              <textarea
-                placeholder="Escreva sua resposta em francês..."
-                rows={4}
-                value={respostaAtual || ""}
-                onChange={(e) => !isConfirmada && setRespostas((p) => ({ ...p, [questao.id]: e.target.value }))}
-                disabled={isConfirmada || submitting}
-                className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors resize-none"
-              />
-              {isConfirmada && (
-                <p className="text-xs text-primary">Resposta enviada. Sua professora irá corrigir em breve.</p>
-              )}
-            </div>
+            <textarea
+              placeholder="Escreva sua resposta em francês..."
+              rows={4}
+              value={respostaAtual || ""}
+              onChange={(e) => setRespostas((p) => ({ ...p, [questao.id]: e.target.value }))}
+              disabled={submitting}
+              className="flex w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors resize-none"
+            />
           )}
         </div>
 
-        {/* Action button */}
-        {!isConfirmada ? (
-          <button
-            onClick={handleConfirmar}
-            disabled={!respostaAtual || submitting}
-            className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Confirmar
-          </button>
-        ) : (
-          <button
-            onClick={handleProxima}
-            disabled={submitting}
-            className="w-full h-11 rounded-lg bg-accent text-accent-foreground font-semibold text-sm hover:bg-accent-hover transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {submitting && (
-              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-            )}
-            {questaoAtual < questoes.length - 1 ? "Próxima questão" : submitting ? "Salvando..." : "Finalizar atividade"}
-          </button>
-        )}
+        <button
+          onClick={handleProxima}
+          disabled={!respostaAtual || submitting}
+          className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+        >
+          {submitting && (
+            <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            </svg>
+          )}
+          {questaoAtual < questoes.length - 1 ? "Próxima questão" : submitting ? "Enviando..." : "Finalizar atividade"}
+        </button>
       </main>
     </div>
   );
