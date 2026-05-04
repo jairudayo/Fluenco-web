@@ -169,12 +169,20 @@ const TeacherDashboard = () => {
               </p>
             </div>
           </div>
-          <Link
-            to="/professor/nova-atividade"
-            className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:bg-accent-hover transition-colors"
-          >
-            + Nova atividade
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/professor/convidar-aluno"
+              className="rounded-lg border border-primary/30 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/5 transition-colors"
+            >
+              + Aluno
+            </Link>
+            <Link
+              to="/professor/nova-atividade"
+              className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:bg-accent-hover transition-colors"
+            >
+              + Atividade
+            </Link>
+          </div>
         </div>
 
         {/* Classes */}

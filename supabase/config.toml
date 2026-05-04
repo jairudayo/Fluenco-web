@@ -1,1 +1,4 @@
 project_id = "wicykzbmtcwajsahlunr"
+
+[functions.invite-aluno]
+verify_jwt = true
