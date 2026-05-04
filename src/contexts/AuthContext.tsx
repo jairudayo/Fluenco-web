@@ -6,6 +6,7 @@ interface Profile {
   id: string;
   nome: string;
   role: string;
+  status: string;
   turma_id: string | null;
   streak: number;
   francs: number;
