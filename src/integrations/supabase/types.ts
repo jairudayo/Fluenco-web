@@ -300,6 +300,7 @@ export type Database = {
           nome: string
           protecoes_streak: number
           role: string
+          status: string
           streak: number
           turma_id: string | null
           ultimo_acesso: string | null
@@ -313,6 +314,7 @@ export type Database = {
           nome?: string
           protecoes_streak?: number
           role?: string
+          status?: string
           streak?: number
           turma_id?: string | null
           ultimo_acesso?: string | null
@@ -326,6 +328,7 @@ export type Database = {
           nome?: string
           protecoes_streak?: number
           role?: string
+          status?: string
           streak?: number
           turma_id?: string | null
           ultimo_acesso?: string | null

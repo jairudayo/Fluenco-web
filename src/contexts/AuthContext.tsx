@@ -6,6 +6,7 @@ interface Profile {
   id: string;
   nome: string;
   role: string;
+  status: string;
   turma_id: string | null;
   streak: number;
   francs: number;
@@ -20,7 +21,7 @@ interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ role: string }>;
+  signIn: (email: string, password: string) => Promise<{ role: string; status: string }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   updateProfile: (patch: Partial<Profile>) => void;
@@ -90,7 +91,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const p = await fetchProfile(data.user.id);
     setUser(data.user);
     setProfile(p);
-    return { role: p?.role ?? "aluno" };
+    return { role: p?.role ?? "aluno", status: p?.status ?? "active" };
   };
 
   const signOut = async () => {
