@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/Header";
 
@@ -12,7 +12,12 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
 
   if (!authLoading && user && profile) {
-    const dest = profile.role === "professor" ? "/professor" : "/aluno";
+    const dest =
+      profile.status === "pending"
+        ? "/aguardando-aprovacao"
+        : profile.role === "professor"
+        ? "/professor"
+        : "/aluno";
     navigate(dest, { replace: true });
   }
 
@@ -21,8 +26,12 @@ const Login = () => {
     setError("");
     setLoading(true);
     try {
-      const { role } = await signIn(email, password);
-      navigate(role === "professor" ? "/professor" : "/aluno", { replace: true });
+      const { role, status } = await signIn(email, password);
+      if (status === "pending") {
+        navigate("/aguardando-aprovacao", { replace: true });
+      } else {
+        navigate(role === "professor" ? "/professor" : "/aluno", { replace: true });
+      }
     } catch {
       setError("E-mail ou senha incorretos");
     } finally {
@@ -84,6 +93,13 @@ const Login = () => {
               </button>
             </div>
           </form>
+
+          <p className="text-center text-xs text-muted-foreground">
+            É professor?{" "}
+            <Link to="/cadastro-professor" className="font-semibold text-primary hover:underline">
+              Criar conta
+            </Link>
+          </p>
 
           <p className="text-center text-xs text-muted-foreground">
             Plataforma do CEL — Centro de Estudo de Línguas
