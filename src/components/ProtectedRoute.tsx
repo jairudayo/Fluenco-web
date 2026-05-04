@@ -21,9 +21,14 @@ const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
     return <Navigate to="/" replace />;
   }
 
-  if (profile && profile.role !== role) {
-    const redirect = profile.role === "professor" ? "/professor" : "/aluno";
-    return <Navigate to={redirect} replace />;
+  if (profile) {
+    if (profile.status === "pending") {
+      return <Navigate to="/aguardando-aprovacao" replace />;
+    }
+    if (profile.role !== role) {
+      const redirect = profile.role === "professor" ? "/professor" : "/aluno";
+      return <Navigate to={redirect} replace />;
+    }
   }
 
   return <>{children}</>;
