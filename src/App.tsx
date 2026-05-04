@@ -8,6 +8,10 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import GlobalLoader from "@/components/GlobalLoader";
 import Login from "./pages/Login";
+import TeacherSignup from "./pages/TeacherSignup";
+import AwaitingApproval from "./pages/AwaitingApproval";
+import SetPassword from "./pages/SetPassword";
+import InviteStudent from "./pages/InviteStudent";
 import StudentDashboard from "./pages/StudentDashboard";
 import StudentActivity from "./pages/StudentActivity";
 import StudentLesson from "./pages/StudentLesson";
@@ -28,6 +32,9 @@ const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/" element={<Login />} />
+      <Route path="/cadastro-professor" element={<TeacherSignup />} />
+      <Route path="/aguardando-aprovacao" element={<AwaitingApproval />} />
+      <Route path="/definir-senha" element={<SetPassword />} />
       <Route path="/aluno" element={<ProtectedRoute role="aluno"><StudentDashboard /></ProtectedRoute>} />
       <Route path="/aluno/atividade/:id" element={<ProtectedRoute role="aluno"><StudentActivity /></ProtectedRoute>} />
       <Route path="/aluno/licoes" element={<ProtectedRoute role="aluno"><StudentLessons /></ProtectedRoute>} />
@@ -36,6 +43,7 @@ const AppRoutes = () => {
       <Route path="/aluno/loja" element={<ProtectedRoute role="aluno"><StudentShop /></ProtectedRoute>} />
       <Route path="/aluno/perfil" element={<ProtectedRoute role="aluno"><StudentProfile /></ProtectedRoute>} />
       <Route path="/professor" element={<ProtectedRoute role="professor"><TeacherDashboard /></ProtectedRoute>} />
+      <Route path="/professor/convidar-aluno" element={<ProtectedRoute role="professor"><InviteStudent /></ProtectedRoute>} />
       <Route path="/professor/nova-atividade" element={<ProtectedRoute role="professor"><CreateActivity /></ProtectedRoute>} />
       <Route path="/professor/atividade/:atividadeId/entregas" element={<ProtectedRoute role="professor"><TeacherSubmissions /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
