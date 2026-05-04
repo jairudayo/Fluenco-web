@@ -82,17 +82,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Safety net: ensure profile got the right turma_id and status (in case trigger raced)
-    if (invited.user) {
-      await admin.from("profiles").upsert({
-        id: invited.user.id,
-        nome,
-        role: "aluno",
-        status: "active",
-        turma_id,
-      }, { onConflict: "id" });
-    }
-
     return new Response(JSON.stringify({ ok: true, user_id: invited.user?.id }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
