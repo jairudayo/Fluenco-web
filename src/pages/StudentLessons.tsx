@@ -6,10 +6,10 @@ import ProgressBar from "@/components/ProgressBar";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { lessons } from "@/data/lessons";
 
 interface CenarioCard {
   id: string;
-  slug: string;
   titulo: string;
   descricao: string | null;
   totalFases: number;
@@ -29,31 +29,22 @@ const StudentLessons = () => {
     setLoading(true);
     setError(false);
     try {
-      const [cenariosRes, progressoRes] = await Promise.all([
-        supabase
-          .from("cenarios")
-          .select("id, slug, titulo, descricao, ordem, fases(id)")
-          .eq("ativo", true)
-          .order("ordem"),
-        supabase
-          .from("progresso_aluno")
-          .select("cenario_id, ultima_fase_concluida, concluido")
-          .eq("aluno_id", profile.id),
-      ]);
-      if (cenariosRes.error) throw cenariosRes.error;
-      if (progressoRes.error) throw progressoRes.error;
+      const { data, error: err } = await (supabase as any)
+        .from("lesson_progress")
+        .select("lesson_id, phase_index, completed")
+        .eq("user_id", profile.id);
+      if (err) throw err;
 
-      const progMap = new Map((progressoRes.data ?? []).map((p: any) => [p.cenario_id, p]));
-      const mapped: CenarioCard[] = (cenariosRes.data ?? []).map((c: any) => {
-        const p = progMap.get(c.id);
+      const progMap = new Map((data ?? []).map((p: any) => [p.lesson_id, p]));
+      const mapped: CenarioCard[] = lessons.map((l) => {
+        const p: any = progMap.get(l.id);
         return {
-          id: c.id,
-          slug: c.slug,
-          titulo: c.titulo,
-          descricao: c.descricao,
-          totalFases: c.fases?.length ?? 0,
-          ultimaFase: p?.ultima_fase_concluida ?? 0,
-          concluido: p?.concluido ?? false,
+          id: l.id,
+          titulo: l.title,
+          descricao: l.description,
+          totalFases: l.phases.length,
+          ultimaFase: p?.phase_index ?? 0,
+          concluido: p?.completed ?? false,
         };
       });
       setCenarios(mapped);
@@ -126,7 +117,7 @@ const StudentLessons = () => {
                       )}
                     </div>
                     <button
-                      onClick={() => navigate(`/aluno/licao/${c.slug}`)}
+                      onClick={() => navigate(`/aluno/licao/${c.id}`)}
                       className={`shrink-0 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${btnCls}`}
                     >
                       {label}
