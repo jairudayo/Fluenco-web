@@ -1,0 +1,66 @@
+{
+  "id": "chez-le-medecin",
+  "title": "Chez le médecin",
+  "description": "Descrever sintomas e entender instruções médicas",
+  "ordem": 2,
+  "phases": [
+    {
+      "id": "phase-1",
+      "type": "dialogo",
+      "conteudo": {
+        "personagem": "Médecin",
+        "avatar": "👨‍⚕️",
+        "falas": [
+          { "autor": "Médecin", "texto": "Bonjour! Qu'est-ce qui ne va pas?" },
+          {
+            "autor": "Você",
+            "opcoes": ["J'ai mal à la tête et j'ai de la fièvre.", "Je voudrais un café.", "Où est la pharmacie?"],
+            "correta": 0,
+            "feedback_certo": "Très bien! Você descreveu seus sintomas corretamente!",
+            "feedback_errado": "Essa resposta não é adequada para uma consulta médica."
+          },
+          { "autor": "Médecin", "texto": "Depuis combien de temps?" },
+          {
+            "autor": "Você",
+            "opcoes": ["Depuis deux jours.", "Je ne sais pas cuisiner.", "Il fait beau aujourd'hui."],
+            "correta": 0,
+            "feedback_certo": "Parfait! Vous expliquez très bien!",
+            "feedback_errado": "Atenção ao contexto! O médico perguntou há quanto tempo você está assim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "phase-2",
+      "type": "multipla_escolha",
+      "conteudo": {
+        "questoes": [
+          { "enunciado": "Como se diz 'Estou com dor de cabeça' em francês?", "alternativas": ["J'ai mal à la tête", "J'ai mal au ventre", "J'ai de la fièvre", "Je suis fatigué"], "correta": 0 },
+          { "enunciado": "Qual palavra significa 'febre' em francês?", "alternativas": ["la fièvre", "la toux", "le rhume", "la grippe"], "correta": 0 },
+          { "enunciado": "Como perguntar 'Onde dói?' em francês?", "alternativas": ["Où avez-vous mal?", "Comment allez-vous?", "Depuis quand?", "Quelle est votre température?"], "correta": 0 }
+        ]
+      }
+    },
+    {
+      "id": "phase-3",
+      "type": "lacuna",
+      "conteudo": {
+        "frases": [
+          { "texto": "J'ai [mal] à la gorge depuis hier.", "resposta": "mal" },
+          { "texto": "Le médecin m'a prescrit des [médicaments].", "resposta": "médicaments" },
+          { "texto": "Je dois prendre ce comprimé [deux] fois par jour.", "resposta": "deux" }
+        ]
+      }
+    },
+    {
+      "id": "phase-4",
+      "type": "desafio_final",
+      "conteudo": {
+        "descricao": "Monte a frase para dizer ao médico que está com dor de barriga há três dias.",
+        "palavras": ["mal", "J'ai", "ventre", "au", "depuis", "jours", "trois"],
+        "resposta_correta": ["J'ai", "mal", "au", "ventre", "depuis", "trois", "jours"],
+        "dica": "Lembre-se da estrutura: sujeito + avoir mal + parte do corpo + desde quando."
+      }
+    }
+  ]
+}
