@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { molduraClasses } from "@/lib/ranking-utils";
+import { lessons } from "@/data/lessons";
 
 interface Atividade {
   id: string;
@@ -25,7 +26,6 @@ interface RankingItem {
 
 interface CenarioCard {
   id: string;
-  slug: string;
   titulo: string;
   descricao: string | null;
   totalFases: number;
@@ -74,7 +74,7 @@ const StudentDashboard = () => {
     try {
       const today = new Date().toISOString().split("T")[0];
 
-      const [atividadesRes, rankingRes, cenariosRes, progressoRes] = await Promise.all([
+      const [atividadesRes, rankingRes, progressoRes] = await Promise.all([
         supabase
           .from("atividades")
           .select("id, titulo, prazo, entregas(id, status)")
@@ -89,20 +89,14 @@ const StudentDashboard = () => {
           .eq("role", "aluno")
           .order("francs", { ascending: false })
           .limit(5),
-        supabase
-          .from("cenarios")
-          .select("id, slug, titulo, descricao, ordem, fases(id)")
-          .eq("ativo", true)
-          .order("ordem"),
-        supabase
-          .from("progresso_aluno")
-          .select("cenario_id, ultima_fase_concluida, concluido")
-          .eq("aluno_id", profile.id),
+        (supabase as any)
+          .from("lesson_progress")
+          .select("lesson_id, phase_index, completed")
+          .eq("user_id", profile.id),
       ]);
 
       if (atividadesRes.error) throw atividadesRes.error;
       if (rankingRes.error) throw rankingRes.error;
-      if (cenariosRes.error) throw cenariosRes.error;
       if (progressoRes.error) throw progressoRes.error;
 
       // Filter: only show activities without a completed delivery by this student
@@ -115,18 +109,17 @@ const StudentDashboard = () => {
       });
 
       const progressoMap = new Map(
-        (progressoRes.data || []).map((p: any) => [p.cenario_id, p])
+        (progressoRes.data || []).map((p: any) => [p.lesson_id, p])
       );
-      const cenariosMapeados: CenarioCard[] = (cenariosRes.data || []).map((c: any) => {
-        const prog = progressoMap.get(c.id);
+      const cenariosMapeados: CenarioCard[] = lessons.map((l) => {
+        const prog: any = progressoMap.get(l.id);
         return {
-          id: c.id,
-          slug: c.slug,
-          titulo: c.titulo,
-          descricao: c.descricao,
-          totalFases: c.fases?.length ?? 0,
-          ultimaFase: prog?.ultima_fase_concluida ?? 0,
-          concluido: prog?.concluido ?? false,
+          id: l.id,
+          titulo: l.title,
+          descricao: l.description,
+          totalFases: l.phases.length,
+          ultimaFase: prog?.phase_index ?? 0,
+          concluido: prog?.completed ?? false,
         };
       });
 
@@ -294,7 +287,7 @@ const StudentDashboard = () => {
                         )}
                       </div>
                       <button
-                        onClick={() => navigate(`/aluno/licao/${c.slug}`)}
+                        onClick={() => navigate(`/aluno/licao/${c.id}`)}
                         className={`shrink-0 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${btnCls}`}
                       >
                         {label}
