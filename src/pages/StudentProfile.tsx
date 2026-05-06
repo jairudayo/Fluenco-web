@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { molduraClasses, getSemanaInicio } from "@/lib/ranking-utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from "date-fns";
+import { lessons, getLessonById } from "@/data/lessons";
 
 interface Entrega {
   id: string;
@@ -18,11 +19,11 @@ interface Entrega {
 }
 
 interface Progresso {
-  cenario_id: string;
-  ultima_fase_concluida: number;
-  concluido: boolean;
-  cenarios: { titulo: string; slug: string } | null;
-  totalFases?: number;
+  lesson_id: string;
+  phase_index: number;
+  completed: boolean;
+  titulo: string;
+  totalFases: number;
 }
 
 interface Badge {
@@ -48,16 +49,16 @@ const StudentProfile = () => {
     setLoading(true);
     try {
       const semana = getSemanaInicio();
-      const [histRes, progRes, rankRes, turmaRes, fasesRes] = await Promise.all([
+      const [histRes, progRes, rankRes, turmaRes] = await Promise.all([
         supabase
           .from("entregas")
           .select("id, pontuacao_total, entregue_em, status, atividades(titulo, prazo)")
           .eq("aluno_id", profile.id)
           .order("entregue_em", { ascending: false }),
-        supabase
-          .from("progresso_aluno")
-          .select("cenario_id, ultima_fase_concluida, concluido, cenarios(titulo, slug)")
-          .eq("aluno_id", profile.id),
+        (supabase as any)
+          .from("lesson_progress")
+          .select("lesson_id, phase_index, completed")
+          .eq("user_id", profile.id),
         supabase
           .from("ranking_semanal")
           .select("posicao, pontos")
@@ -67,18 +68,21 @@ const StudentProfile = () => {
         profile.turma_id
           ? supabase.from("turmas").select("nome").eq("id", profile.turma_id).maybeSingle()
           : Promise.resolve({ data: null, error: null } as any),
-        supabase.from("fases").select("cenario_id"),
       ]);
 
-      const fasesPorCenario = new Map<string, number>();
-      (fasesRes.data || []).forEach((f: any) => {
-        fasesPorCenario.set(f.cenario_id, (fasesPorCenario.get(f.cenario_id) ?? 0) + 1);
-      });
-
-      const progComTotal = ((progRes.data || []) as any[]).map((p) => ({
-        ...p,
-        totalFases: fasesPorCenario.get(p.cenario_id) ?? 0,
-      }));
+      const progComTotal: Progresso[] = ((progRes.data || []) as any[])
+        .map((p) => {
+          const lesson = getLessonById(p.lesson_id);
+          if (!lesson) return null;
+          return {
+            lesson_id: p.lesson_id,
+            phase_index: p.phase_index,
+            completed: p.completed,
+            titulo: lesson.title,
+            totalFases: lesson.phases.length,
+          };
+        })
+        .filter((p): p is Progresso => p !== null);
 
       setHistorico((histRes.data || []) as any);
       setProgresso(progComTotal);
@@ -105,7 +109,7 @@ const StudentProfile = () => {
       icone: "🎯",
       nome: "Primeira lição",
       descricao: "Complete sua primeira fase de lição.",
-      desbloqueado: progresso.some((p) => p.ultima_fase_concluida > 0),
+      desbloqueado: progresso.some((p) => p.phase_index > 0),
     },
     {
       id: "streak_7",
@@ -126,14 +130,16 @@ const StudentProfile = () => {
       icone: "🗺️",
       nome: "Explorador",
       descricao: "Complete seu primeiro cenário.",
-      desbloqueado: progresso.some((p) => p.concluido),
+      desbloqueado: progresso.some((p) => p.completed),
     },
     {
       id: "todos_cenarios",
       icone: "🌟",
       nome: "Poliglota",
       descricao: "Complete todos os cenários disponíveis.",
-      desbloqueado: progresso.length > 0 && progresso.every((p) => p.concluido),
+      desbloqueado:
+        lessons.length > 0 &&
+        lessons.every((l) => progresso.find((p) => p.lesson_id === l.id)?.completed),
     },
     {
       id: "primeira_atividade",
@@ -269,19 +275,19 @@ const StudentProfile = () => {
               {progresso.map((p) => {
                 const pct =
                   p.totalFases && p.totalFases > 0
-                    ? (p.ultima_fase_concluida / p.totalFases) * 100
+                    ? (p.phase_index / p.totalFases) * 100
                     : 0;
                 return (
                   <Link
-                    key={p.cenario_id}
-                    to={`/aluno/licao/${p.cenarios?.slug}`}
+                    key={p.lesson_id}
+                    to={`/aluno/licao/${p.lesson_id}`}
                     className="fluenco-card block hover:border-primary/40 transition-colors"
                   >
                     <div className="flex items-center justify-between gap-3 mb-2">
                       <p className="font-semibold text-sm text-foreground">
-                        🗺️ {p.cenarios?.titulo}
+                        🗺️ {p.titulo}
                       </p>
-                      {p.concluido && (
+                      {p.completed && (
                         <span className="rounded-full bg-success/15 text-success text-[10px] font-bold px-2 py-0.5">
                           Concluído ✓
                         </span>
@@ -294,7 +300,7 @@ const StudentProfile = () => {
                       />
                     </div>
                     <p className="text-[11px] text-muted-foreground text-right mt-1">
-                      Fase {p.ultima_fase_concluida} de {p.totalFases}
+                      Fase {p.phase_index} de {p.totalFases}
                     </p>
                   </Link>
                 );
