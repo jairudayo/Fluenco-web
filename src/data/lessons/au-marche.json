@@ -1,0 +1,66 @@
+{
+  "id": "au-marche",
+  "title": "Au marché",
+  "description": "Negociar preços e comprar alimentos no mercado francês",
+  "ordem": 1,
+  "phases": [
+    {
+      "id": "phase-1",
+      "type": "dialogo",
+      "conteudo": {
+        "personagem": "Vendeur",
+        "avatar": "🧑‍🌾",
+        "falas": [
+          { "autor": "Vendeur", "texto": "Bonjour! Qu'est-ce que vous voulez aujourd'hui?" },
+          {
+            "autor": "Você",
+            "opcoes": ["Je voudrais des pommes, s'il vous plaît.", "Je veux du pain.", "Combien coûte ça?"],
+            "correta": 0,
+            "feedback_certo": "Parfait! Très poli!",
+            "feedback_errado": "Essa resposta não combina com a situação. Tente de novo!"
+          },
+          { "autor": "Vendeur", "texto": "Bien sûr! Combien de kilos?" },
+          {
+            "autor": "Você",
+            "opcoes": ["Deux kilos, s'il vous plaît.", "Je ne sais pas.", "Au revoir!"],
+            "correta": 0,
+            "feedback_certo": "Très bien! Vous parlez très bien français!",
+            "feedback_errado": "Cuidado! Preste atenção no contexto da conversa."
+          }
+        ]
+      }
+    },
+    {
+      "id": "phase-2",
+      "type": "multipla_escolha",
+      "conteudo": {
+        "questoes": [
+          { "enunciado": "Como se diz 'maçã' em francês?", "alternativas": ["la pomme", "la poire", "le raisin", "la cerise"], "correta": 0 },
+          { "enunciado": "Qual expressão usamos para perguntar o preço?", "alternativas": ["Combien coûte ça?", "Où est le marché?", "Je voudrais du lait.", "Merci beaucoup!"], "correta": 0 },
+          { "enunciado": "Como se diz 'dois quilos'?", "alternativas": ["deux kilos", "trois kilos", "un kilo", "cinq kilos"], "correta": 0 }
+        ]
+      }
+    },
+    {
+      "id": "phase-3",
+      "type": "lacuna",
+      "conteudo": {
+        "frases": [
+          { "texto": "Je voudrais des [tomates], s'il vous plaît.", "resposta": "tomates" },
+          { "texto": "Combien [coûte] ce fromage?", "resposta": "coûte" },
+          { "texto": "Donnez-moi [trois] oranges, merci.", "resposta": "trois" }
+        ]
+      }
+    },
+    {
+      "id": "phase-4",
+      "type": "desafio_final",
+      "conteudo": {
+        "descricao": "Monte a frase correta para comprar 1 quilo de bananas educadamente.",
+        "palavras": ["voudrais", "Je", "bananes", "de", "kilo", "s'il vous plaît", "un"],
+        "resposta_correta": ["Je", "voudrais", "un", "kilo", "de", "bananes", "s'il vous plaît"],
+        "dica": "Lembre-se: em francês, a ordem é sujeito + verbo + quantidade + produto."
+      }
+    }
+  ]
+}
