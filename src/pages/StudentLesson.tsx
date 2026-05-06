@@ -7,126 +7,96 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { atualizarStreak } from "@/lib/licao-utils";
 import { registrarPontosRanking } from "@/lib/ranking-utils";
+import { getLessonById, getNextLesson, type Lesson } from "@/data/lessons";
 import FaseDialogo from "@/components/licao/FaseDialogo";
 import FaseMultiplaEscolha from "@/components/licao/FaseMultiplaEscolha";
 import FaseLacuna from "@/components/licao/FaseLacuna";
 import FaseDesafioFinal from "@/components/licao/FaseDesafioFinal";
 
-interface Fase {
-  id: string;
-  cenario_id: string;
-  ordem: number;
-  tipo: string;
-  conteudo: any;
-}
-
-interface Cenario {
-  id: string;
-  slug: string;
-  titulo: string;
-  descricao: string | null;
-  ordem: number;
-  fases: Fase[];
-}
-
 const StudentLesson = () => {
-  const { id: slug } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { profile } = useAuth();
 
-  const [cenario, setCenario] = useState<Cenario | null>(null);
-  const [proximoSlug, setProximoSlug] = useState<string | null>(null);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [proximoId, setProximoId] = useState<string | null>(null);
   const [faseIndex, setFaseIndex] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [notFound, setNotFound] = useState(false);
   const [transicao, setTransicao] = useState<{ francs: number; faseNum: number } | null>(null);
   const [francsAcumulados, setFrancsAcumulados] = useState(0);
   const [cenarioConcluido, setCenarioConcluido] = useState(false);
   const [salvando, setSalvando] = useState(false);
 
-  const fetchCenario = useCallback(async () => {
-    if (!slug || !profile) return;
+  const fetchProgress = useCallback(async () => {
+    if (!id || !profile) return;
     setLoading(true);
-    setError(false);
+    setNotFound(false);
+
+    const l = getLessonById(id);
+    if (!l) {
+      setNotFound(true);
+      setLoading(false);
+      return;
+    }
+    setLesson(l);
+    setProximoId(getNextLesson(id)?.id ?? null);
+
     try {
-      const { data, error: err } = await supabase
-        .from("cenarios")
-        .select("*, fases(*)")
-        .eq("slug", slug)
-        .single();
-      if (err) throw err;
-
-      const fases = ((data as any).fases || []).sort((a: Fase, b: Fase) => a.ordem - b.ordem);
-      const cen: Cenario = { ...(data as any), fases };
-      setCenario(cen);
-
-      // Buscar progresso para começar do ponto correto
-      const { data: prog } = await supabase
-        .from("progresso_aluno")
-        .select("*")
-        .eq("aluno_id", profile.id)
-        .eq("cenario_id", cen.id)
+      const { data: prog } = await (supabase as any)
+        .from("lesson_progress")
+        .select("phase_index, completed")
+        .eq("user_id", profile.id)
+        .eq("lesson_id", l.id)
         .maybeSingle();
 
-      const ultima = prog?.ultima_fase_concluida ?? 0;
-      // Se já concluiu tudo, começa do início (revisão)
-      const inicial = ultima >= fases.length ? 0 : ultima;
+      const ultima = prog?.phase_index ?? 0;
+      const inicial = ultima >= l.phases.length ? 0 : ultima;
       setFaseIndex(inicial);
-
-      // Buscar próximo cenário
-      const { data: prox } = await supabase
-        .from("cenarios")
-        .select("slug")
-        .eq("ativo", true)
-        .gt("ordem", cen.ordem)
-        .order("ordem")
-        .limit(1)
-        .maybeSingle();
-      setProximoSlug(prox?.slug ?? null);
     } catch (e) {
       console.error(e);
-      setError(true);
+      setFaseIndex(0);
     } finally {
       setLoading(false);
     }
-  }, [slug, profile]);
+  }, [id, profile]);
 
   useEffect(() => {
-    fetchCenario();
-  }, [fetchCenario]);
+    fetchProgress();
+  }, [fetchProgress]);
 
   // Avisar antes de sair no meio da lição
   useEffect(() => {
-    if (cenarioConcluido || !cenario) return;
+    if (cenarioConcluido || !lesson) return;
     const handler = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = "";
     };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [cenarioConcluido, cenario]);
+  }, [cenarioConcluido, lesson]);
 
   const handleFaseConcluida = useCallback(
     async (acertos: number, total: number) => {
-      if (!cenario || !profile || salvando) return;
+      if (!lesson || !profile || salvando) return;
       setSalvando(true);
 
-      const fase = cenario.fases[faseIndex];
+      const proximaFase = faseIndex + 1;
       const aproveitamento = total > 0 ? acertos / total : 1;
       const ganhoBase = Math.round(aproveitamento * 20);
       const francsGanhos = Math.max(ganhoBase, 5);
-      const ehUltima = faseIndex + 1 >= cenario.fases.length;
+      const ehUltima = proximaFase >= lesson.phases.length;
 
       try {
-        await supabase.from("progresso_aluno").upsert(
+        await (supabase as any).from("lesson_progress").upsert(
           {
-            aluno_id: profile.id,
-            cenario_id: cenario.id,
-            ultima_fase_concluida: fase.ordem,
-            concluido: ehUltima,
-            atualizado_em: new Date().toISOString(),
+            user_id: profile.id,
+            lesson_id: lesson.id,
+            phase_index: proximaFase,
+            completed: ehUltima,
+            completed_at: ehUltima ? new Date().toISOString() : null,
           },
-          { onConflict: "aluno_id,cenario_id" }
+          { onConflict: "user_id,lesson_id" }
         );
 
         await supabase.rpc("incrementar_francs", {
@@ -147,7 +117,7 @@ const StudentLesson = () => {
       }
 
       setFrancsAcumulados((f) => f + francsGanhos);
-      setTransicao({ francs: francsGanhos, faseNum: fase.ordem });
+      setTransicao({ francs: francsGanhos, faseNum: proximaFase });
 
       setTimeout(() => {
         setTransicao(null);
@@ -159,7 +129,7 @@ const StudentLesson = () => {
         setSalvando(false);
       }, 2000);
     },
-    [cenario, profile, faseIndex, salvando]
+    [lesson, profile, faseIndex, salvando]
   );
 
   if (loading) {
@@ -175,12 +145,12 @@ const StudentLesson = () => {
     );
   }
 
-  if (error || !cenario) {
+  if (notFound || !lesson) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
         <main className="container py-10 max-w-md text-center space-y-4">
-          <p className="text-sm text-muted-foreground">Não foi possível carregar a lição.</p>
+          <p className="text-sm text-muted-foreground">Lição não encontrada.</p>
           <button
             onClick={() => navigate("/aluno")}
             className="h-11 px-6 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors"
@@ -192,7 +162,6 @@ const StudentLesson = () => {
     );
   }
 
-  // Tela de conclusão do cenário
   if (cenarioConcluido) {
     return (
       <div className="min-h-screen bg-background">
@@ -200,7 +169,7 @@ const StudentLesson = () => {
         <main className="container py-10 max-w-md text-center space-y-6">
           <div className="text-6xl">🎉</div>
           <h1 className="text-2xl font-bold text-foreground">Cenário concluído!</h1>
-          <p className="text-lg font-semibold text-primary">{cenario.titulo}</p>
+          <p className="text-lg font-semibold text-primary">{lesson.title}</p>
 
           <div className="fluenco-card space-y-3">
             <p className="text-4xl font-bold text-accent">+{francsAcumulados}</p>
@@ -208,14 +177,14 @@ const StudentLesson = () => {
           </div>
 
           <div className="inline-flex items-center gap-2 rounded-full border-2 border-accent bg-accent/10 px-4 py-2 text-sm font-bold text-accent">
-            🏅 {cenario.titulo} — Completo ✓
+            🏅 {lesson.title} — Completo ✓
           </div>
 
           <div className="space-y-2">
-            {proximoSlug && (
+            {proximoId && (
               <button
                 onClick={() => {
-                  navigate(`/aluno/licao/${proximoSlug}`);
+                  navigate(`/aluno/licao/${proximoId}`);
                   setCenarioConcluido(false);
                   setFrancsAcumulados(0);
                   setFaseIndex(0);
@@ -237,8 +206,8 @@ const StudentLesson = () => {
     );
   }
 
-  const fase = cenario.fases[faseIndex];
-  const progresso = (faseIndex / cenario.fases.length) * 100;
+  const fase = lesson.phases[faseIndex];
+  const progresso = (faseIndex / lesson.phases.length) * 100;
 
   return (
     <div className="min-h-screen bg-background">
@@ -256,31 +225,30 @@ const StudentLesson = () => {
       <main className="container py-6 max-w-lg space-y-6">
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="font-semibold text-foreground">{cenario.titulo}</span>
+            <span className="font-semibold text-foreground">{lesson.title}</span>
             <span className="text-xs text-muted-foreground">
-              Fase {faseIndex + 1}/{cenario.fases.length}
+              Fase {faseIndex + 1}/{lesson.phases.length}
             </span>
           </div>
           <ProgressBar value={progresso} />
         </div>
 
         <div className="fluenco-card">
-          {fase.tipo === "dialogo" && (
+          {fase.type === "dialogo" && (
             <FaseDialogo conteudo={fase.conteudo} onConcluido={handleFaseConcluida} />
           )}
-          {fase.tipo === "multipla_escolha" && (
+          {fase.type === "multipla_escolha" && (
             <FaseMultiplaEscolha conteudo={fase.conteudo} onConcluido={handleFaseConcluida} />
           )}
-          {fase.tipo === "lacuna" && (
+          {fase.type === "lacuna" && (
             <FaseLacuna conteudo={fase.conteudo} onConcluido={handleFaseConcluida} />
           )}
-          {fase.tipo === "desafio_final" && (
+          {fase.type === "desafio_final" && (
             <FaseDesafioFinal conteudo={fase.conteudo} onConcluido={handleFaseConcluida} />
           )}
         </div>
       </main>
 
-      {/* Tela de transição entre fases */}
       {transicao && (
         <div className="fixed inset-0 z-50 bg-primary flex items-center justify-center animate-in fade-in duration-200">
           <div className="text-center space-y-4">
