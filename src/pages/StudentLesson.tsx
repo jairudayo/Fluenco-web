@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { atualizarStreak } from "@/lib/licao-utils";
 import { registrarPontosRanking } from "@/lib/ranking-utils";
-import { getLessonById, getNextLesson, getLessonsByLevel, getNextCefrLevel, type CefrLevel, type Lesson } from "@/data/lessons";
+import { getLessonById, getNextLesson, getLessonsByLevel, type CefrLevel, type Lesson } from "@/data/lessons";
 import FaseDialogo from "@/components/licao/FaseDialogo";
 import FaseMultiplaEscolha from "@/components/licao/FaseMultiplaEscolha";
 import FaseLacuna from "@/components/licao/FaseLacuna";
