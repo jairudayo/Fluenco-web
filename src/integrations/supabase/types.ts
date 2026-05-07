@@ -327,6 +327,7 @@ export type Database = {
         Row: {
           avatar_equipado: string
           criado_em: string
+          current_level: string
           francs: number
           id: string
           moldura_equipada: string
@@ -341,6 +342,7 @@ export type Database = {
         Insert: {
           avatar_equipado?: string
           criado_em?: string
+          current_level?: string
           francs?: number
           id: string
           moldura_equipada?: string
@@ -355,6 +357,7 @@ export type Database = {
         Update: {
           avatar_equipado?: string
           criado_em?: string
+          current_level?: string
           francs?: number
           id?: string
           moldura_equipada?: string
@@ -545,6 +548,7 @@ export type Database = {
       }
       turmas: {
         Row: {
+          base_level: string
           criado_em: string
           id: string
           idioma: string
@@ -552,6 +556,7 @@ export type Database = {
           professor_id: string | null
         }
         Insert: {
+          base_level?: string
           criado_em?: string
           id?: string
           idioma?: string
@@ -559,6 +564,7 @@ export type Database = {
           professor_id?: string | null
         }
         Update: {
+          base_level?: string
           criado_em?: string
           id?: string
           idioma?: string
@@ -619,6 +625,7 @@ export type Database = {
         Args: { p_aluno_id: string; p_pontos: number; p_turma_id: string }
         Returns: undefined
       }
+      subir_nivel_aluno: { Args: never; Returns: string }
       submeter_atividade: {
         Args: { p_atividade_id: string; p_respostas: Json }
         Returns: Json
