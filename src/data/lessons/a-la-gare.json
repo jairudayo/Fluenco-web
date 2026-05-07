@@ -1,0 +1,67 @@
+{
+  "id": "a-la-gare",
+  "title": "À la gare",
+  "level": "A1",
+  "description": "Comprar bilhetes de trem e fazer perguntas sobre horários na estação de trem",
+  "ordem": 3,
+  "phases": [
+    {
+      "id": "phase-1",
+      "type": "dialogo",
+      "conteudo": {
+        "personagem": "Agent de gare",
+        "avatar": "🚂",
+        "falas": [
+          { "autor": "Agent de gare", "texto": "Bonjour! Bienvenue à la gare. Comment puis-je vous aider?" },
+          {
+            "autor": "Você",
+            "opcoes": ["Je voudrais un billet pour Paris, s'il vous plaît.", "Où sont les toilettes?", "Quel est votre nom?"],
+            "correta": 0,
+            "feedback_certo": "Excellent! Vous avez demandé un billet correctement!",
+            "feedback_errado": "Cette réponse n'est pas appropriée pour acheter un billet."
+          },
+          { "autor": "Agent de gare", "texto": "Bien sûr! Aller simple ou aller-retour?" },
+          {
+            "autor": "Você",
+            "opcoes": ["Aller simple, s'il vous plaît.", "Je ne sais pas danser.", "C'est bleu."],
+            "correta": 0,
+            "feedback_certo": "Très bien! Vous choisissez le type de billet!",
+            "feedback_errado": "Attention! L'agent de gare vous demande le type de billet."
+          }
+        ]
+      }
+    },
+    {
+      "id": "phase-2",
+      "type": "multipla_escolha",
+      "conteudo": {
+        "questoes": [
+          { "enunciado": "Como se diz 'bilhete de trem' em francês?", "alternativas": ["un billet de train", "une gare", "une station", "un quai"], "correta": 0 },
+          { "enunciado": "Qual palavra significa 'horário' em francês?", "alternativas": ["l'horaire", "la vitesse", "la distance", "le voyage"], "correta": 0 },
+          { "enunciado": "Como perguntar 'A que horas sai o trem?' em francês?", "alternativas": ["À quelle heure part le train?", "Où est la gare?", "Combien coûte le billet?", "Qui est le conducteur?"], "correta": 0 }
+        ]
+      }
+    },
+    {
+      "id": "phase-3",
+      "type": "lacuna",
+      "conteudo": {
+        "frases": [
+          { "texto": "Je voudrais un [billet] pour Lyon, s'il vous plaît.", "resposta": "billet" },
+          { "texto": "Le train [part] à dix heures du matin.", "resposta": "part" },
+          { "texto": "Aller-[retour], c'est plus économique.", "resposta": "retour" }
+        ]
+      }
+    },
+    {
+      "id": "phase-4",
+      "type": "desafio_final",
+      "conteudo": {
+        "descricao": "Monte a frase para comprar um bilhete de ida e volta para Marseille.",
+        "palavras": ["Marseille", "voudrais", "Je", "pour", "aller-retour", "un", "billet"],
+        "resposta_correta": ["Je", "voudrais", "un", "billet", "aller-retour", "pour", "Marseille"],
+        "dica": "Lembre-se: sujeito + verbo + artigo + substantivo + tipo + preposição + destino."
+      }
+    }
+  ]
+}

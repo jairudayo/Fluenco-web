@@ -1,6 +1,3 @@
-import auMarche from "./au-marche.json";
-import chezLeMedecin from "./chez-le-medecin.json";
-
 export interface LessonPhase {
   id: string;
   type: "dialogo" | "multipla_escolha" | "lacuna" | "desafio_final" | string;
@@ -29,7 +26,11 @@ export const getNextCefrLevel = (current: CefrLevel): CefrLevel | null => {
 export const getLessonsByLevel = (level: CefrLevel): Lesson[] =>
   lessons.filter((l) => l.level === level);
 
-const lessonsRaw: Lesson[] = [auMarche as Lesson, chezLeMedecin as Lesson];
+const lessonModules = import.meta.glob("./*.json", {
+  eager: true,
+}) as Record<string, { default: Lesson }>;
+
+const lessonsRaw: Lesson[] = Object.values(lessonModules).map((module) => module.default);
 
 export const lessons: Lesson[] = [...lessonsRaw].sort((a, b) => a.ordem - b.ordem);
 
