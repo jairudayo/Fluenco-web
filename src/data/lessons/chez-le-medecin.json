@@ -1,6 +1,7 @@
 {
   "id": "chez-le-medecin",
   "title": "Chez le médecin",
+  "level": "A1",
   "description": "Descrever sintomas e entender instruções médicas",
   "ordem": 2,
   "phases": [
