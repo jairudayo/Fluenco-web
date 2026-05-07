@@ -6,7 +6,7 @@ import ProgressBar from "@/components/ProgressBar";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { lessons } from "@/data/lessons";
+import { getLessonsByLevel, type CefrLevel } from "@/data/lessons";
 
 interface CenarioCard {
   id: string;
@@ -36,7 +36,9 @@ const StudentLessons = () => {
       if (err) throw err;
 
       const progMap = new Map((data ?? []).map((p: any) => [p.lesson_id, p]));
-      const mapped: CenarioCard[] = lessons.map((l) => {
+      const level = (profile.current_level ?? "A1") as CefrLevel;
+      const visibleLessons = getLessonsByLevel(level);
+      const mapped: CenarioCard[] = visibleLessons.map((l) => {
         const p: any = progMap.get(l.id);
         return {
           id: l.id,
@@ -64,11 +66,18 @@ const StudentLessons = () => {
     <div className="min-h-screen bg-background pb-20">
       <Header />
       <main className="container py-6 max-w-2xl space-y-5">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Lições situacionais</h1>
-          <p className="text-sm text-muted-foreground">
-            Aprenda francês em cenários do dia a dia.
-          </p>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Lições situacionais</h1>
+            <p className="text-sm text-muted-foreground">
+              Aprenda francês em cenários do dia a dia.
+            </p>
+          </div>
+          {profile?.current_level && (
+            <span className="shrink-0 rounded-full bg-primary/10 text-primary text-xs font-bold px-3 py-1">
+              Nível {profile.current_level}
+            </span>
+          )}
         </div>
 
         {loading ? (

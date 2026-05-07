@@ -7,7 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { atualizarStreak } from "@/lib/licao-utils";
 import { registrarPontosRanking } from "@/lib/ranking-utils";
-import { getLessonById, getNextLesson, type Lesson } from "@/data/lessons";
+import { getLessonById, getNextLesson, getLessonsByLevel, type CefrLevel, type Lesson } from "@/data/lessons";
 import FaseDialogo from "@/components/licao/FaseDialogo";
 import FaseMultiplaEscolha from "@/components/licao/FaseMultiplaEscolha";
 import FaseLacuna from "@/components/licao/FaseLacuna";
@@ -16,7 +16,7 @@ import FaseDesafioFinal from "@/components/licao/FaseDesafioFinal";
 const StudentLesson = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { profile } = useAuth();
+  const { profile, refreshProfile } = useAuth();
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [proximoId, setProximoId] = useState<string | null>(null);
@@ -27,6 +27,7 @@ const StudentLesson = () => {
   const [francsAcumulados, setFrancsAcumulados] = useState(0);
   const [cenarioConcluido, setCenarioConcluido] = useState(false);
   const [salvando, setSalvando] = useState(false);
+  const [levelUp, setLevelUp] = useState<{ from: CefrLevel; to: CefrLevel | null } | null>(null);
 
   const fetchProgress = useCallback(async () => {
     if (!id || !profile) return;
@@ -112,6 +113,32 @@ const StudentLesson = () => {
           ultimo_acesso: profile.ultimo_acesso,
           protecoes_streak: profile.protecoes_streak,
         });
+
+        // Check level progression when finishing a lesson
+        if (ehUltima) {
+          const currentLevel = (profile.current_level ?? "A1") as CefrLevel;
+          const lessonsAtLevel = getLessonsByLevel(currentLevel);
+          if (lessonsAtLevel.length > 0) {
+            const { data: progAtLevel } = await (supabase as any)
+              .from("lesson_progress")
+              .select("lesson_id, completed")
+              .eq("user_id", profile.id)
+              .in("lesson_id", lessonsAtLevel.map((l) => l.id));
+            const completedIds = new Set(
+              ((progAtLevel ?? []) as any[])
+                .filter((p) => p.completed)
+                .map((p) => p.lesson_id)
+            );
+            // Include the lesson we just finished
+            completedIds.add(lesson.id);
+            const allDone = lessonsAtLevel.every((l) => completedIds.has(l.id));
+            if (allDone) {
+              const { data: newLevel } = await (supabase as any).rpc("subir_nivel_aluno");
+              setLevelUp({ from: currentLevel, to: (newLevel as CefrLevel) ?? null });
+              await refreshProfile();
+            }
+          }
+        }
       } catch (e) {
         console.error("Erro ao salvar progresso:", e);
       }
@@ -163,6 +190,44 @@ const StudentLesson = () => {
   }
 
   if (cenarioConcluido) {
+    if (levelUp) {
+      return (
+        <div className="min-h-screen bg-background">
+          <Header />
+          <main className="container py-10 max-w-md text-center space-y-6">
+            <div className="text-6xl">🎊</div>
+            {levelUp.to ? (
+              <>
+                <h1 className="text-2xl font-bold text-foreground">Você subiu de nível!</h1>
+                <div className="fluenco-card space-y-2">
+                  <p className="text-sm text-muted-foreground">Nível anterior</p>
+                  <p className="text-2xl font-bold text-muted-foreground">{levelUp.from}</p>
+                  <p className="text-3xl">→</p>
+                  <p className="text-sm text-muted-foreground">Novo nível</p>
+                  <p className="text-4xl font-extrabold text-accent">{levelUp.to}</p>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Novas lições já estão disponíveis para você.
+                </p>
+              </>
+            ) : (
+              <>
+                <h1 className="text-2xl font-bold text-foreground">Parabéns! 🏆</h1>
+                <p className="text-sm text-muted-foreground">
+                  Você concluiu todas as lições do Fluenco — chegou ao nível C2!
+                </p>
+              </>
+            )}
+            <button
+              onClick={() => navigate("/aluno/licoes")}
+              className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors"
+            >
+              Continuar
+            </button>
+          </main>
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen bg-background">
         <Header />
