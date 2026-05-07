@@ -11,6 +11,8 @@ interface Turma {
   id: string;
   nome: string;
   alunoCount: number;
+  base_level: string;
+  alunos: { id: string; nome: string; current_level: string }[];
 }
 
 interface Atividade {
@@ -51,12 +53,23 @@ const TeacherDashboard = () => {
       // For each turma, count students
       const turmasWithCount: Turma[] = await Promise.all(
         (turmasData || []).map(async (t) => {
-          const { count } = await supabase
+          const { data: alunos, count } = await supabase
             .from("profiles")
-            .select("*", { count: "exact", head: true })
+            .select("id, nome, current_level", { count: "exact" })
             .eq("turma_id", t.id)
-            .eq("role", "aluno");
-          return { id: t.id, nome: t.nome, alunoCount: count || 0 };
+            .eq("role", "aluno")
+            .order("nome");
+          return {
+            id: t.id,
+            nome: t.nome,
+            alunoCount: count || 0,
+            base_level: (t as any).base_level ?? "A1",
+            alunos: (alunos ?? []).map((a: any) => ({
+              id: a.id,
+              nome: a.nome,
+              current_level: a.current_level ?? "A1",
+            })),
+          };
         })
       );
       setTurmas(turmasWithCount);
@@ -199,13 +212,41 @@ const TeacherDashboard = () => {
               <p className="text-sm text-muted-foreground">Nenhuma turma vinculada ao seu perfil</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-3">
               {turmas.map((cls) => (
-                <div key={cls.id} className="fluenco-card text-center space-y-1">
-                  <p className="font-semibold text-sm">{cls.nome}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {cls.alunoCount} aluno{cls.alunoCount !== 1 ? "s" : ""}
-                  </p>
+                <div key={cls.id} className="fluenco-card space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-sm">{cls.nome}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {cls.alunoCount} aluno{cls.alunoCount !== 1 ? "s" : ""}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-primary/10 text-primary text-xs font-bold px-2.5 py-1">
+                      Base {cls.base_level}
+                    </span>
+                  </div>
+                  {cls.alunos.length > 0 && (
+                    <ul className="divide-y divide-border">
+                      {cls.alunos.map((a) => {
+                        const aheadOfBase = a.current_level !== cls.base_level;
+                        return (
+                          <li key={a.id} className="flex items-center justify-between py-2">
+                            <span className="text-sm text-foreground truncate">{a.nome || "(sem nome)"}</span>
+                            <span
+                              className={`shrink-0 rounded-full text-[11px] font-bold px-2 py-0.5 ${
+                                aheadOfBase
+                                  ? "bg-accent/15 text-accent"
+                                  : "bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {a.current_level}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </div>
               ))}
             </div>
