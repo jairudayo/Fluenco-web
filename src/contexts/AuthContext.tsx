@@ -15,6 +15,7 @@ interface Profile {
   protecoes_streak: number;
   avatar_equipado: string;
   moldura_equipada: string;
+  current_level: string;
 }
 
 interface AuthContextType {
