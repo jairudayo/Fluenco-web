@@ -21,7 +21,7 @@ const TeacherSignup = () => {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/aguardando-aprovacao`,
+          emailRedirectTo: `${window.location.origin}/`,
           data: { nome, role: "professor" },
         },
       });
