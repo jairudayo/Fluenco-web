@@ -28,9 +28,15 @@ const TeacherSignup = () => {
       if (signErr) throw signErr;
       setSuccess(true);
     } catch (err) {
-      const msg = (err as Error).message;
-      if (msg.toLowerCase().includes("registered")) {
+      const msg = (err as Error).message?.toLowerCase() ?? "";
+      if (msg.includes("rate limit") || msg.includes("too many") || msg.includes("429")) {
+        setError(
+          "Limite de envio de e-mails atingido. Aguarde alguns minutos antes de tentar novamente."
+        );
+      } else if (msg.includes("registered") || msg.includes("already")) {
         setError("Este e-mail já está cadastrado.");
+      } else if (msg.includes("password")) {
+        setError("Senha inválida. Use ao menos 8 caracteres.");
       } else {
         setError("Não foi possível criar a conta. Tente novamente.");
       }
