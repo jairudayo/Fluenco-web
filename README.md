@@ -75,7 +75,7 @@ O Fluenco resolve isso combinando **duas frentes**:
 ```bash
 # 1. Clonar o repositório
 git clone https://github.com/jairrogerr/Fluenco-web.git
-cd fluenco
+cd Fluenco-web
 
 # 2. Instalar dependências
 npm install
