@@ -17,15 +17,10 @@ const TeacherSignup = () => {
     setError("");
     setLoading(true);
     try {
-      const { error: signErr } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/`,
-          data: { nome, role: "professor" },
-        },
+      const { data, error } = await supabase.functions.invoke('signup-professor', {
+        body: { nome, email, password },
       });
-      if (signErr) throw signErr;
+      if (error) throw error;
       setSuccess(true);
     } catch (err) {
       const msg = (err as Error).message?.toLowerCase() ?? "";

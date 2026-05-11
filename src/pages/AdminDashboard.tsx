@@ -319,7 +319,7 @@ const AdminDashboard = () => {
                         <TableHeader>
                           <TableRow>
                             <TableHead>Nome</TableHead>
-                            <TableHead>E-mail</TableHead>
+                            {/*<TableHead>E-mail</TableHead>*/}
                             <TableHead>Cadastro</TableHead>
                             <TableHead className="text-right">Ações</TableHead>
                           </TableRow>
@@ -335,7 +335,7 @@ const AdminDashboard = () => {
                             pendingProfessores.map((prof) => (
                               <TableRow key={prof.id}>
                                 <TableCell>{prof.nome}</TableCell>
-                                <TableCell>{prof.email ?? "—"}</TableCell>
+                                {/*<TableCell>{prof.email ?? "—"}</TableCell>*/}
                                 <TableCell>{prof.criado_em ? format(new Date(prof.criado_em), "dd/MM/yyyy") : "—"}</TableCell>
                                 <TableCell className="flex flex-col gap-2 py-4 text-right sm:flex-row sm:justify-end">
                                   <Button
@@ -368,7 +368,7 @@ const AdminDashboard = () => {
                         <TableHeader>
                           <TableRow>
                             <TableHead>Nome</TableHead>
-                            <TableHead>E-mail</TableHead>
+                            {/*<TableHead>E-mail</TableHead>*/}
                             <TableHead>Data de aprovação</TableHead>
                             <TableHead>Turmas</TableHead>
                             <TableHead>Alunos</TableHead>
@@ -386,7 +386,7 @@ const AdminDashboard = () => {
                             approvedProfessores.map((prof) => (
                               <TableRow key={prof.id}>
                                 <TableCell>{prof.nome}</TableCell>
-                                <TableCell>{prof.email ?? "—"}</TableCell>
+                                {/*<TableCell>{prof.email ?? "—"}</TableCell>*/}
                                 <TableCell>{prof.criado_em ? format(new Date(prof.criado_em), "dd/MM/yyyy") : "—"}</TableCell>
                                 <TableCell>{prof.turmasCount}</TableCell>
                                 <TableCell>{prof.alunosCount}</TableCell>
