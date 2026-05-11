@@ -6,7 +6,7 @@
 CREATE TABLE public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   nome TEXT NOT NULL DEFAULT '',
-  role TEXT NOT NULL DEFAULT 'aluno' CHECK (role IN ('professor', 'aluno')),
+  role TEXT NOT NULL DEFAULT 'aluno' CHECK (role IN ('professor', 'aluno', 'admin')),
   turma_id UUID,
   streak INTEGER NOT NULL DEFAULT 0,
   francs INTEGER NOT NULL DEFAULT 0,

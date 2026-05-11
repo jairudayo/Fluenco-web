@@ -13,6 +13,7 @@ const NotFound = () => {
 
   const handleVoltar = () => {
     if (profile?.role === "professor") navigate("/professor");
+    else if (profile?.role === "admin") navigate("/admin");
     else if (profile?.role === "aluno") navigate("/aluno");
     else navigate("/");
   };

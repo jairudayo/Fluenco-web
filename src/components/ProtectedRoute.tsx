@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  role: "aluno" | "professor";
+  role: "aluno" | "professor" | "admin";
 }
 
 const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
@@ -26,7 +26,7 @@ const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
       return <Navigate to="/aguardando-aprovacao" replace />;
     }
     if (profile.role !== role) {
-      const redirect = profile.role === "professor" ? "/professor" : "/aluno";
+      const redirect = profile.role === "professor" ? "/professor" : profile.role === "admin" ? "/admin" : "/aluno";
       return <Navigate to={redirect} replace />;
     }
   }

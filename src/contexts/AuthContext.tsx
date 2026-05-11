@@ -5,8 +5,8 @@ import type { User } from "@supabase/supabase-js";
 interface Profile {
   id: string;
   nome: string;
-  role: string;
-  status: string;
+  role: "aluno" | "professor" | "admin";
+  status: "pending" | "active";
   turma_id: string | null;
   streak: number;
   francs: number;

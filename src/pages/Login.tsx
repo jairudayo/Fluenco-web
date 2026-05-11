@@ -17,6 +17,8 @@ const Login = () => {
         ? "/aguardando-aprovacao"
         : profile.role === "professor"
         ? "/professor"
+        : profile.role === "admin"
+        ? "/admin"
         : "/aluno";
     navigate(dest, { replace: true });
   }
@@ -30,7 +32,7 @@ const Login = () => {
       if (status === "pending") {
         navigate("/aguardando-aprovacao", { replace: true });
       } else {
-        navigate(role === "professor" ? "/professor" : "/aluno", { replace: true });
+        navigate(role === "professor" ? "/professor" : role === "admin" ? "/admin" : "/aluno", { replace: true });
       }
     } catch {
       setError("E-mail ou senha incorretos");

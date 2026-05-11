@@ -58,7 +58,7 @@ BEGIN
   IF NEW.turma_id IS DISTINCT FROM OLD.turma_id THEN
     RAISE EXCEPTION 'Não é permitido alterar a turma do usuário';
   END IF;
-  IF NEW.status IS DISTINCT FROM OLD.status THEN
+  IF NEW.status IS DISTINCT FROM OLD.status AND public.get_user_role(auth.uid()) <> 'admin' THEN
     RAISE EXCEPTION 'Não é permitido alterar o status do usuário';
   END IF;
   IF NEW.francs IS DISTINCT FROM OLD.francs THEN
