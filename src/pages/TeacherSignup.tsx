@@ -11,18 +11,28 @@ const TeacherSignup = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [autoApproved, setAutoApproved] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke('signup-professor', {
+      const resp = await supabase.functions.invoke('signup-professor', {
         body: { nome, email, password },
       });
-      if (error) throw error;
-      setSuccess(true);
+      console.log("signup-professor response:", resp);
+      const dataResp = (resp as any).data ?? null;
+      const invokeErr = (resp as any).error ?? null;
+      if (invokeErr) throw invokeErr;
+      if (dataResp && dataResp.ok) {
+        if (dataResp.autoApproved) setAutoApproved(true);
+        setSuccess(true);
+      } else {
+        throw new Error((dataResp && (dataResp.error || dataResp.message)) || "Unknown signup error");
+      }
     } catch (err) {
+      console.error("Signup error:", err);
       const msg = (err as Error).message?.toLowerCase() ?? "";
       if (msg.includes("rate limit") || msg.includes("too many") || msg.includes("429")) {
         setError(
@@ -46,12 +56,24 @@ const TeacherSignup = () => {
         <Header />
         <main className="container flex min-h-[calc(100vh-3.5rem)] items-center justify-center py-8">
           <div className="w-full max-w-sm fluenco-card text-center space-y-4">
-            <div className="text-4xl">📩</div>
-            <h1 className="text-xl font-bold">Confirme seu e-mail</h1>
-            <p className="text-sm text-muted-foreground">
-              Enviamos um link de confirmação para <strong>{email}</strong>. Clique no link para
-              ativar sua conta. Após confirmar, sua conta entrará em análise pela equipe Fluenco.
-            </p>
+            {autoApproved ? (
+              <>
+                <div className="text-4xl">✅</div>
+                <h1 className="text-xl font-bold">Conta criada e aprovada</h1>
+                <p className="text-sm text-muted-foreground">
+                  Sua conta foi criada e aprovada automaticamente. Você já pode entrar usando seu e-mail e senha.
+                </p>
+              </>
+            ) : (
+              <>
+                <div className="text-4xl">📩</div>
+                <h1 className="text-xl font-bold">Confirme seu e-mail</h1>
+                <p className="text-sm text-muted-foreground">
+                  Enviamos um link de confirmação para <strong>{email}</strong>. Clique no link para
+                  ativar sua conta. Após confirmar, sua conta entrará em análise pela equipe Fluenco.
+                </p>
+              </>
+            )}
             <button
               onClick={() => navigate("/")}
               className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors"

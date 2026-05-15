@@ -82,7 +82,7 @@ npm install
 
 # 3. Configurar variáveis de ambiente
 cp .env.example .env
-# Preencher VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY com os valores do seu projeto Supabase
+# Preencher com os valores do seu projeto Supabase e as chaves de servidor/Resend necessárias
 
 # 4. Rodar o schema no Supabase
 # Acesse o SQL Editor do seu projeto Supabase e execute o arquivo:
@@ -104,10 +104,15 @@ Crie um arquivo `.env` na raiz do projeto com base no `.env.example`:
 ```env
 VITE_SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=sua-anon-key-aqui
+SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=sua-service-role-key-aqui
+RESEND_API_KEY=sua-resend-api-key-aqui
+RESEND_FROM=seu-email-verificado@seu-dominio.resend.app
 ```
 
-> ⚠️ Nunca commite o arquivo `.env`. Ele já está no `.gitignore`.  
-> Em produção, configure as variáveis diretamente na plataforma de deploy (Vercel, Railway etc.).
+> ⚠️ Nunca commite o arquivo `.env`. Ele já está no `.gitignore`.
+> Em produção, configure as variáveis diretamente na plataforma de deploy ou no painel do Supabase, e não inclua chaves secretas no repositório.
+
 
 <!-----
 

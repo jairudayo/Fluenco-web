@@ -11,9 +11,17 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
+    const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
+    const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    const RESEND_FROM = Deno.env.get("RESEND_FROM");
+
+    if (!SUPABASE_URL || !SERVICE_ROLE || !RESEND_API_KEY || !RESEND_FROM) {
+      return new Response(JSON.stringify({ error: "Missing required environment variables for signup-professor." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     const body = await req.json();
     const { nome, email, password } = body ?? {};
@@ -25,12 +33,16 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
-    // Create user without sending email
+    const skipConfirmation = Deno.env.get("SKIP_PROFESSOR_EMAIL_CONFIRMATION") === "true";
+
+    // Create user. When `SKIP_PROFESSOR_EMAIL_CONFIRMATION=true` we mark the
+    // auth user as confirmed and skip sending the confirmation e-mail so the
+    // account can be used immediately in this early testing phase.
     const { data: user, error: createErr } = await admin.auth.admin.createUser({
       email,
       password,
       user_metadata: { nome, role: "professor" },
-      email_confirm: false, // Don't send confirmation email
+      email_confirm: !!skipConfirmation,
     });
 
     if (createErr) {
@@ -39,7 +51,36 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Generate confirmation link
+    // If skipping confirmation, mark the profile as active so the professor
+    // can access the app immediately. We use upsert in case a profile row is
+    // created by a DB trigger — this will update it to `active`.
+    if (skipConfirmation) {
+      try {
+        const { error: upsertErr } = await admin
+          .from("profiles")
+          .upsert({ id: user.user?.id, nome, role: "professor", status: "active" }, { onConflict: "id" });
+        if (upsertErr) {
+          console.error("Error upserting profile:", upsertErr);
+          return new Response(JSON.stringify({ error: "Erro ao criar/atualizar perfil do professor" }), {
+            status: 500,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      } catch (e) {
+        console.error("Profile upsert error:", e);
+        return new Response(JSON.stringify({ error: "Erro interno ao aprovar professor automaticamente" }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      return new Response(JSON.stringify({ ok: true, user_id: user.user?.id, autoApproved: true }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Default behavior: generate confirmation link and send e-mail via Resend
     const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
       type: 'signup',
       email,
@@ -56,7 +97,7 @@ Deno.serve(async (req) => {
     // Send email via Resend
     const resend = new Resend(RESEND_API_KEY);
     const { error: emailErr } = await resend.emails.send({
-      from: 'onboarding@resend.dev', // Replace with your verified domain
+      from: RESEND_FROM,
       to: email,
       subject: 'Confirme seu cadastro no Fluenco',
       html: `
@@ -70,7 +111,9 @@ Deno.serve(async (req) => {
     });
 
     if (emailErr) {
-      return new Response(JSON.stringify({ error: "Erro ao enviar e-mail" }), {
+      const message = emailErr.message || JSON.stringify(emailErr);
+      console.error("Resend send error:", message);
+      return new Response(JSON.stringify({ error: `Erro ao enviar e-mail: ${message}` }), {
         status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -79,6 +122,7 @@ Deno.serve(async (req) => {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
+    console.error("signup-professor error:", e);
     return new Response(JSON.stringify({ error: (e as Error).message }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
