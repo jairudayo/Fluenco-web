@@ -66,11 +66,11 @@ const TeacherSignup = () => {
               </>
             ) : (
               <>
-                <div className="text-4xl">📩</div>
-                <h1 className="text-xl font-bold">Confirme seu e-mail</h1>
+                <div className="text-4xl">⏳</div>
+                <h1 className="text-xl font-bold">Conta criada</h1>
                 <p className="text-sm text-muted-foreground">
-                  Enviamos um link de confirmação para <strong>{email}</strong>. Clique no link para
-                  ativar sua conta. Após confirmar, sua conta entrará em análise pela equipe Fluenco.
+                  Sua conta foi criada com sucesso e está aguardando aprovação da equipe Fluenco.
+                  Assim que for liberada, você poderá entrar com seu e-mail e senha.
                 </p>
               </>
             )}
