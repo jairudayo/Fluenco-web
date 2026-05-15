@@ -13,10 +13,7 @@ Deno.serve(async (req) => {
   try {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
     const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-    const RESEND_FROM = Deno.env.get("RESEND_FROM");
-
-    if (!SUPABASE_URL || !SERVICE_ROLE || !RESEND_API_KEY || !RESEND_FROM) {
+    if (!SUPABASE_URL || !SERVICE_ROLE) {
       return new Response(JSON.stringify({ error: "Missing required environment variables for signup-professor." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -33,16 +30,17 @@ Deno.serve(async (req) => {
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
-    const skipConfirmation = Deno.env.get("SKIP_PROFESSOR_EMAIL_CONFIRMATION") === "true";
+    const autoApprove = Deno.env.get("SKIP_PROFESSOR_EMAIL_CONFIRMATION") === "true";
 
-    // Create user. When `SKIP_PROFESSOR_EMAIL_CONFIRMATION=true` we mark the
-    // auth user as confirmed and skip sending the confirmation e-mail so the
-    // account can be used immediately in this early testing phase.
+    // Auto-confirm e-mail to avoid the broken confirmation-link flow.
+    // Status remains 'pending' (set by handle_new_user trigger) so admin
+    // approval is still required, unless SKIP_PROFESSOR_EMAIL_CONFIRMATION
+    // is explicitly set to "true".
     const { data: user, error: createErr } = await admin.auth.admin.createUser({
       email,
       password,
       user_metadata: { nome, role: "professor" },
-      email_confirm: !!skipConfirmation,
+      email_confirm: true,
     });
 
     if (createErr) {
@@ -51,10 +49,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    // If skipping confirmation, mark the profile as active so the professor
-    // can access the app immediately. We use upsert in case a profile row is
-    // created by a DB trigger — this will update it to `active`.
-    if (skipConfirmation) {
+    if (autoApprove) {
       try {
         const { error: upsertErr } = await admin
           .from("profiles")
@@ -80,44 +75,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Default behavior: generate confirmation link and send e-mail via Resend
-    const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
-      type: 'signup',
-      email,
-    });
-
-    if (linkErr || !linkData.properties?.action_link) {
-      return new Response(JSON.stringify({ error: "Erro ao gerar link de confirmação" }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const confirmationLink = linkData.properties.action_link;
-
-    // Send email via Resend
-    const resend = new Resend(RESEND_API_KEY);
-    const { error: emailErr } = await resend.emails.send({
-      from: RESEND_FROM,
-      to: email,
-      subject: 'Confirme seu cadastro no Fluenco',
-      html: `
-        <p>Olá ${nome},</p>
-        <p>Obrigado por se cadastrar como professor no Fluenco!</p>
-        <p>Clique no link abaixo para confirmar seu e-mail e ativar sua conta:</p>
-        <a href="${confirmationLink}">Confirmar conta</a>
-        <p>Após a confirmação, sua conta entrará em análise pela equipe Fluenco.</p>
-        <p>Atenciosamente,<br>Equipe Fluenco</p>
-      `,
-    });
-
-    if (emailErr) {
-      const message = emailErr.message || JSON.stringify(emailErr);
-      console.error("Resend send error:", message);
-      return new Response(JSON.stringify({ error: `Erro ao enviar e-mail: ${message}` }), {
-        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
+    // Default: e-mail já confirmado, professor aguarda aprovação do admin.
     return new Response(JSON.stringify({ ok: true, user_id: user.user?.id }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
