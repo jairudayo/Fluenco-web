@@ -611,6 +611,18 @@ export type Database = {
       }
     }
     Functions: {
+      admin_delete_professor: {
+        Args: { p_professor_id: string }
+        Returns: undefined
+      }
+      admin_get_professor_stats: {
+        Args: never
+        Returns: {
+          aluno_count: number
+          professor_id: string
+          turma_count: number
+        }[]
+      }
       atualizar_posicoes_ranking: {
         Args: { p_turma_id: string }
         Returns: undefined
@@ -621,6 +633,7 @@ export type Database = {
         Args: { aluno_id: string; quantidade: number }
         Returns: undefined
       }
+      is_admin: { Args: never; Returns: boolean }
       registrar_pontos_ranking: {
         Args: { p_aluno_id: string; p_pontos: number; p_turma_id: string }
         Returns: undefined
