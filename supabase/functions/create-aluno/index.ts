@@ -6,6 +6,8 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const TEMP_PASSWORD = "Fluenco@2026";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -42,15 +44,17 @@ Deno.serve(async (req) => {
       .eq("id", userData.user.id)
       .single();
     if (profErr || !callerProfile || callerProfile.role !== "professor" || callerProfile.status !== "active") {
-      return new Response(JSON.stringify({ error: "Apenas professores aprovados podem convidar alunos" }), {
+      return new Response(JSON.stringify({ error: "Apenas professores aprovados podem cadastrar alunos" }), {
         status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
     const body = await req.json();
-    const { email, nome, turma_id } = body ?? {};
-    if (!email || !nome || !turma_id) {
-      return new Response(JSON.stringify({ error: "Campos obrigatórios: email, nome, turma_id" }), {
+    const nome = (body?.nome ?? "").trim();
+    const email = (body?.email ?? "").trim().toLowerCase();
+    const turma_id = body?.turma_id;
+    if (!nome || !email || !turma_id) {
+      return new Response(JSON.stringify({ error: "Campos obrigatórios: nome, email, turma_id" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -68,23 +72,34 @@ Deno.serve(async (req) => {
       });
     }
 
-    const origin = req.headers.get("origin") ?? "";
-    const redirectTo = origin ? `${origin}/definir-senha` : undefined;
-
-    const { data: invited, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: { nome, role: "aluno", turma_id },
-      redirectTo,
+    // Create the student account with a confirmed email and a shared temporary password.
+    // handle_new_user trigger creates the profile (role aluno, status active,
+    // current_level inherited from turma.base_level, must_change_password = true).
+    const { data: created, error: createErr } = await admin.auth.admin.createUser({
+      email,
+      password: TEMP_PASSWORD,
+      email_confirm: true,
+      user_metadata: {
+        nome,
+        role: "aluno",
+        turma_id,
+        must_change_password: true,
+      },
     });
 
-    if (inviteErr) {
-      return new Response(JSON.stringify({ error: inviteErr.message }), {
+    if (createErr) {
+      const msg = /already been registered|already exists/i.test(createErr.message)
+        ? "Já existe uma conta com este e-mail."
+        : createErr.message;
+      return new Response(JSON.stringify({ error: msg }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    return new Response(JSON.stringify({ ok: true, user_id: invited.user?.id }), {
-      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({ ok: true, user_id: created.user?.id, temp_password: TEMP_PASSWORD }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
   } catch (e) {
     return new Response(JSON.stringify({ error: (e as Error).message }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
