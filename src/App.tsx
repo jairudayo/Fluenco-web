@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import TeacherSignup from "./pages/TeacherSignup";
 import AwaitingApproval from "./pages/AwaitingApproval";
 import SetPassword from "./pages/SetPassword";
+import ChangePassword from "./pages/ChangePassword";
 import InviteStudent from "./pages/InviteStudent";
 import StudentDashboard from "./pages/StudentDashboard";
 import StudentActivity from "./pages/StudentActivity";
@@ -28,14 +29,23 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 const AppRoutes = () => {
-  const { loading } = useAuth();
+  const { loading, user, profile } = useAuth();
+  const location = useLocation();
   if (loading) return <GlobalLoader />;
+
+  // Force first-access password change: while must_change_password is true,
+  // the only reachable route is /trocar-senha.
+  if (user && profile?.must_change_password && location.pathname !== "/trocar-senha") {
+    return <Navigate to="/trocar-senha" replace />;
+  }
+
   return (
     <Routes>
       <Route path="/" element={<Login />} />
       <Route path="/cadastro-professor" element={<TeacherSignup />} />
       <Route path="/aguardando-aprovacao" element={<AwaitingApproval />} />
       <Route path="/definir-senha" element={<SetPassword />} />
+      <Route path="/trocar-senha" element={<ChangePassword />} />
       <Route path="/aluno" element={<ProtectedRoute role="aluno"><StudentDashboard /></ProtectedRoute>} />
       <Route path="/aluno/atividade/:id" element={<ProtectedRoute role="aluno"><StudentActivity /></ProtectedRoute>} />
       <Route path="/aluno/licoes" element={<ProtectedRoute role="aluno"><StudentLessons /></ProtectedRoute>} />
