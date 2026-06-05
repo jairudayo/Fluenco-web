@@ -10,7 +10,6 @@ import GlobalLoader from "@/components/GlobalLoader";
 import Login from "./pages/Login";
 import TeacherSignup from "./pages/TeacherSignup";
 import AwaitingApproval from "./pages/AwaitingApproval";
-import SetPassword from "./pages/SetPassword";
 import ChangePassword from "./pages/ChangePassword";
 import InviteStudent from "./pages/InviteStudent";
 import StudentDashboard from "./pages/StudentDashboard";
@@ -44,7 +43,6 @@ const AppRoutes = () => {
       <Route path="/" element={<Login />} />
       <Route path="/cadastro-professor" element={<TeacherSignup />} />
       <Route path="/aguardando-aprovacao" element={<AwaitingApproval />} />
-      <Route path="/definir-senha" element={<SetPassword />} />
       <Route path="/trocar-senha" element={<ChangePassword />} />
       <Route path="/aluno" element={<ProtectedRoute role="aluno"><StudentDashboard /></ProtectedRoute>} />
       <Route path="/aluno/atividade/:id" element={<ProtectedRoute role="aluno"><StudentActivity /></ProtectedRoute>} />
