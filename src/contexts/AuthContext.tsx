@@ -8,6 +8,7 @@ interface Profile {
   role: "aluno" | "professor" | "admin";
   status: "pending" | "active";
   turma_id: string | null;
+  must_change_password: boolean;
   streak: number;
   francs: number;
   ultimo_acesso: string | null;
