@@ -331,6 +331,7 @@ export type Database = {
           francs: number
           id: string
           moldura_equipada: string
+          must_change_password: boolean
           nome: string
           protecoes_streak: number
           role: string
@@ -346,6 +347,7 @@ export type Database = {
           francs?: number
           id: string
           moldura_equipada?: string
+          must_change_password?: boolean
           nome?: string
           protecoes_streak?: number
           role?: string
@@ -361,6 +363,7 @@ export type Database = {
           francs?: number
           id?: string
           moldura_equipada?: string
+          must_change_password?: boolean
           nome?: string
           protecoes_streak?: number
           role?: string
