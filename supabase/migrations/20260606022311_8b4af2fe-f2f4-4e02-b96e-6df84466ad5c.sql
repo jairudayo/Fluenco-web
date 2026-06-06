@@ -1,0 +1,1 @@
+ALTER VIEW public.alternativas_publicas SET (security_invoker = false);
