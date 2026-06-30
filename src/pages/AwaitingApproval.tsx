@@ -8,7 +8,7 @@ const AwaitingApproval = () => {
 
   const handleLogout = async () => {
     await signOut();
-    navigate("/", { replace: true });
+    navigate("/login", { replace: true });
   };
 
   return (

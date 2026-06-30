@@ -75,7 +75,7 @@ const TeacherSignup = () => {
               </>
             )}
             <button
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/login")}
               className="w-full h-11 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover transition-colors"
             >
               Voltar ao login
@@ -122,7 +122,7 @@ const TeacherSignup = () => {
           </form>
           <p className="text-center text-xs text-muted-foreground">
             Já tem conta?{" "}
-            <Link to="/" className="font-semibold text-primary hover:underline">Entrar</Link>
+            <Link to="/login" className="font-semibold text-primary hover:underline">Entrar</Link>
           </p>
         </div>
       </main>

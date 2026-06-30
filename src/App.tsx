@@ -23,6 +23,7 @@ import TeacherDashboard from "./pages/TeacherDashboard";
 import CreateActivity from "./pages/CreateActivity";
 import TeacherSubmissions from "./pages/TeacherSubmissions";
 import AdminDashboard from "./pages/AdminDashboard";
+import HomeRedirect from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -40,7 +41,8 @@ const AppRoutes = () => {
 
   return (
     <Routes>
-      <Route path="/" element={<Login />} />
+      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/login" element={<Login />} />
       <Route path="/cadastro-professor" element={<TeacherSignup />} />
       <Route path="/aguardando-aprovacao" element={<AwaitingApproval />} />
       <Route path="/trocar-senha" element={<ChangePassword />} />

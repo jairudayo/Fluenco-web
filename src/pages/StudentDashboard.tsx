@@ -140,7 +140,7 @@ const StudentDashboard = () => {
 
   const handleLogout = async () => {
     await signOut();
-    navigate("/");
+    navigate("/login");
   };
 
   const initials = profile?.nome

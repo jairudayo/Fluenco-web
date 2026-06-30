@@ -18,7 +18,7 @@ const ProtectedRoute = ({ children, role }: ProtectedRouteProps) => {
   }
 
   if (!user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   if (profile) {

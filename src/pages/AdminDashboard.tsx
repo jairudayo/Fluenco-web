@@ -113,7 +113,7 @@ const AdminDashboard = () => {
 
   const handleLogout = async () => {
     await signOut();
-    navigate("/");
+    navigate("/login");
   };
 
   const handleApprove = async (professor: ProfessorWithCounts) => {
