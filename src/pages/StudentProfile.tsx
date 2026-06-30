@@ -166,7 +166,7 @@ const StudentProfile = () => {
 
   const handleLogout = async () => {
     await signOut();
-    navigate("/");
+    navigate("/login");
   };
 
   const historicoExibido = verTodas ? historico : historico.slice(0, 5);
