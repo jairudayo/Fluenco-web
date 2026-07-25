@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { atualizarStreak } from "@/lib/licao-utils";
+import { checkStreakBadges, checkActivityBadges } from "@/lib/badges";
 
 /* ─── Types ─── */
 interface Alternativa {
