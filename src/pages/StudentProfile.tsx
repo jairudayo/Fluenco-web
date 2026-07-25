@@ -9,6 +9,7 @@ import { molduraClasses, getSemanaInicio } from "@/lib/ranking-utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from "date-fns";
 import { lessons, getLessonById } from "@/data/lessons";
+import { fetchBadges, checkStreakBadges } from "@/lib/badges";
 
 interface Entrega {
   id: string;
@@ -28,10 +29,10 @@ interface Progresso {
 
 interface Badge {
   id: string;
-  icone: string;
-  nome: string;
-  descricao: string;
-  desbloqueado: boolean;
+  icon: string;
+  title: string;
+  description: string;
+  earned: boolean;
 }
 
 const StudentProfile = () => {
@@ -43,6 +44,7 @@ const StudentProfile = () => {
   const [rankingPos, setRankingPos] = useState<number | null>(null);
   const [turmaNome, setTurmaNome] = useState<string>("");
   const [verTodas, setVerTodas] = useState(false);
+  const [badges, setBadges] = useState<Badge[]>([]);
 
   const fetchData = useCallback(async () => {
     if (!profile) return;
@@ -88,6 +90,19 @@ const StudentProfile = () => {
       setProgresso(progComTotal);
       setRankingPos(rankRes.data?.posicao ?? null);
       setTurmaNome(turmaRes?.data?.nome ?? "");
+
+      // Ensure streak-based badges are up to date before fetching
+      await checkStreakBadges(profile.streak ?? 0);
+      const bs = await fetchBadges(profile.id);
+      setBadges(
+        bs.map((b: any) => ({
+          id: b.code,
+          icon: b.icon,
+          title: b.title,
+          description: b.description,
+          earned: b.earned,
+        }))
+      );
     } catch (e) {
       console.error(e);
     } finally {
@@ -102,67 +117,6 @@ const StudentProfile = () => {
   const initials = profile?.nome
     ? profile.nome.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()
     : "?";
-
-  const badges: Badge[] = [
-    {
-      id: "primeira_licao",
-      icone: "🎯",
-      nome: "Primeira lição",
-      descricao: "Complete sua primeira fase de lição.",
-      desbloqueado: progresso.some((p) => p.phase_index > 0),
-    },
-    {
-      id: "streak_7",
-      icone: "🔥",
-      nome: "7 dias seguidos",
-      descricao: "Mantenha o streak por 7 dias.",
-      desbloqueado: (profile?.streak ?? 0) >= 7,
-    },
-    {
-      id: "streak_30",
-      icone: "⚡",
-      nome: "30 dias seguidos",
-      descricao: "Mantenha o streak por 30 dias.",
-      desbloqueado: (profile?.streak ?? 0) >= 30,
-    },
-    {
-      id: "primeiro_cenario",
-      icone: "🗺️",
-      nome: "Explorador",
-      descricao: "Complete seu primeiro cenário.",
-      desbloqueado: progresso.some((p) => p.completed),
-    },
-    {
-      id: "todos_cenarios",
-      icone: "🌟",
-      nome: "Poliglota",
-      descricao: "Complete todos os cenários disponíveis.",
-      desbloqueado:
-        lessons.length > 0 &&
-        lessons.every((l) => progresso.find((p) => p.lesson_id === l.id)?.completed),
-    },
-    {
-      id: "primeira_atividade",
-      icone: "📝",
-      nome: "Dedicado",
-      descricao: "Entregue sua primeira atividade.",
-      desbloqueado: historico.some((h) => h.entregue_em),
-    },
-    {
-      id: "nota_perfeita",
-      icone: "💯",
-      nome: "Perfeito",
-      descricao: "Tire pontuação máxima em uma atividade.",
-      desbloqueado: historico.some((h) => (h.pontuacao_total ?? 0) >= 100),
-    },
-    {
-      id: "top1_semana",
-      icone: "👑",
-      nome: "Rei da semana",
-      descricao: "Fique em 1º no ranking semanal.",
-      desbloqueado: rankingPos === 1,
-    },
-  ];
 
   const handleLogout = async () => {
     await signOut();
