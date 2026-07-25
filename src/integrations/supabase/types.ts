@@ -127,6 +127,36 @@ export type Database = {
           },
         ]
       }
+      badges: {
+        Row: {
+          code: string
+          created_at: string
+          criteria_type: string
+          description: string
+          icon: string
+          id: string
+          title: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          criteria_type: string
+          description: string
+          icon: string
+          id?: string
+          title: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          criteria_type?: string
+          description?: string
+          icon?: string
+          id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       cenarios: {
         Row: {
           ativo: boolean
@@ -584,6 +614,35 @@ export type Database = {
           },
         ]
       }
+      user_badges: {
+        Row: {
+          badge_id: string
+          earned_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          badge_id: string
+          earned_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          badge_id?: string
+          earned_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_badges_badge_id_fkey"
+            columns: ["badge_id"]
+            isOneToOne: false
+            referencedRelation: "badges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       alternativas_publicas: {
@@ -630,6 +689,7 @@ export type Database = {
         Args: { p_turma_id: string }
         Returns: undefined
       }
+      award_badge: { Args: { p_code: string }; Returns: boolean }
       get_user_role: { Args: { _user_id: string }; Returns: string }
       get_user_turma: { Args: { _user_id: string }; Returns: string }
       incrementar_francs: {
