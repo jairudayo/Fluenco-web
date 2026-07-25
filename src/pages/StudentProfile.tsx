@@ -189,21 +189,21 @@ const StudentProfile = () => {
                     <button
                       type="button"
                       className={`fluenco-card aspect-square flex flex-col items-center justify-center p-2 transition-all ${
-                        b.desbloqueado
+                        b.earned
                           ? "bg-card hover:scale-105"
                           : "grayscale opacity-40 hover:opacity-60"
                       }`}
                     >
-                      <span className="text-2xl sm:text-3xl">{b.icone}</span>
+                      <span className="text-2xl sm:text-3xl">{b.icon}</span>
                       <span className="text-[9px] font-semibold text-foreground mt-1 text-center leading-tight">
-                        {b.nome}
+                        {b.title}
                       </span>
                     </button>
                   </TooltipTrigger>
                   <TooltipContent side="top" className="max-w-[200px] text-xs">
-                    <p className="font-semibold">{b.nome}</p>
-                    <p className="text-muted-foreground">{b.descricao}</p>
-                    {!b.desbloqueado && (
+                    <p className="font-semibold">{b.title}</p>
+                    <p className="text-muted-foreground">{b.description}</p>
+                    {!b.earned && (
                       <p className="text-[10px] mt-1 text-accent">🔒 Ainda não desbloqueado</p>
                     )}
                   </TooltipContent>
