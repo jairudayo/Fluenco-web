@@ -114,6 +114,21 @@ const StudentLesson = () => {
           protecoes_streak: profile.protecoes_streak,
         });
 
+        // Badges: lesson completion (fires on any phase advance)
+        try {
+          const { checkLessonBadges, checkStreakBadges } = await import("@/lib/badges");
+          await checkStreakBadges(profile.streak ?? 0);
+          if (ehUltima) {
+            await checkLessonBadges({
+              userId: profile.id,
+              justCompletedLessonId: lesson.id,
+              currentLevel: profile.current_level ?? "A1",
+            });
+          }
+        } catch (e) {
+          console.error("badges check failed", e);
+        }
+
         // Check level progression when finishing a lesson
         if (ehUltima) {
           const currentLevel = (profile.current_level ?? "A1") as CefrLevel;
