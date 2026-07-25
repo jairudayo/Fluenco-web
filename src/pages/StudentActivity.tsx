@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/hooks/use-toast";
 import { atualizarStreak } from "@/lib/licao-utils";
+import { checkStreakBadges, checkActivityBadges } from "@/lib/badges";
 
 /* ─── Types ─── */
 interface Alternativa {
@@ -167,11 +168,17 @@ const StudentActivity = () => {
       const maxPontos = atividade.questoes.reduce((s, q) => s + q.pontos, 0);
 
       // Streak
-      await atualizarStreak({
+      const streakRes = await atualizarStreak({
         id: profile.id,
         streak: profile.streak ?? 0,
         ultimo_acesso: profile.ultimo_acesso,
         protecoes_streak: profile.protecoes_streak,
+      });
+      const streakAtual = streakRes?.streak ?? profile.streak ?? 0;
+      await checkStreakBadges(streakAtual);
+      await checkActivityBadges({
+        entregueEm: new Date().toISOString(),
+        prazo: atividade.prazo,
       });
 
       setResultado({
