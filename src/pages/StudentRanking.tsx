@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPeriodoSemana, getSemanaInicio, molduraClasses } from "@/lib/ranking-utils";
+import { checkRankingBadges } from "@/lib/badges";
 
 interface RankItem {
   id: string;
@@ -74,6 +75,10 @@ const StudentRanking = () => {
   useEffect(() => {
     fetchRanking();
   }, [fetchRanking]);
+
+  useEffect(() => {
+    if (profile?.id) checkRankingBadges(profile.id);
+  }, [profile?.id]);
 
   const semana = semanaAtual();
   const periodo = formatPeriodoSemana(semana);
