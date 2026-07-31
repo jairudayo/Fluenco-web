@@ -1,6 +1,7 @@
 {
   "id": "a-la-gare",
   "title": "À la gare",
+  "icon": "🚂",
   "level": "A1",
   "description": "Comprar bilhetes de trem e fazer perguntas sobre horários na estação de trem",
   "ordem": 3,

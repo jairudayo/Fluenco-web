@@ -1,0 +1,71 @@
+{
+  "id": "au-restaurant",
+  "title": "Au restaurant",
+  "level": "A1",
+  "icon": "🍽️",
+  "description": "Reservar mesa, pedir do menu, usar números e pagar a conta no restaurante",
+  "ordem": 4,
+  "phases": [
+    {
+      "id": "phase-1",
+      "type": "dialogo",
+      "conteudo": {
+        "personagem": "Serveur",
+        "avatar": "🧑‍🍳",
+        "falas": [
+          { "autor": "Serveur", "texto": "Bonsoir et bienvenue! Vous avez une réservation?" },
+          {
+            "autor": "Você",
+            "opcoes": ["Non, une table pour deux personnes, s'il vous plaît.", "Je voudrais un billet de train.", "Où est la pharmacie?"],
+            "correta": 0,
+            "feedback_certo": "Parfait! Vous demandez une table très poliment!",
+            "feedback_errado": "Essa resposta não combina com a chegada ao restaurante."
+          },
+          { "autor": "Serveur", "texto": "Très bien. En terrasse ou à l'intérieur?" },
+          {
+            "autor": "Você",
+            "opcoes": ["En terrasse, s'il vous plaît.", "Merci, au revoir!", "Je n'ai pas faim."],
+            "correta": 0,
+            "feedback_certo": "Excellent! Suivez-moi, votre table est prête!",
+            "feedback_errado": "Atenção: o garçom perguntou onde você quer sentar."
+          },
+          { "autor": "Serveur", "texto": "Voici la carte. Je reviens dans un instant!" }
+        ]
+      }
+    },
+    {
+      "id": "phase-2",
+      "type": "multipla_escolha",
+      "conteudo": {
+        "questoes": [
+          { "enunciado": "Como se diz 'o menu / a carta' em francês?", "alternativas": ["la carte", "la table", "la nappe", "la caisse"], "correta": 0 },
+          { "enunciado": "Qual palavra significa 'prato principal'?", "alternativas": ["le plat principal", "l'entrée", "le dessert", "la boisson"], "correta": 0 },
+          { "enunciado": "Como pedir a conta em francês?", "alternativas": ["L'addition, s'il vous plaît.", "Bon appétit!", "C'est délicieux!", "Une table pour deux."], "correta": 0 },
+          { "enunciado": "O que significa 'une entrée'?", "alternativas": ["uma entrada (primeiro prato)", "uma sobremesa", "uma bebida", "a conta"], "correta": 0 }
+        ]
+      }
+    },
+    {
+      "id": "phase-3",
+      "type": "lacuna",
+      "conteudo": {
+        "frases": [
+          { "texto": "Je voudrais le [poulet] avec des frites, s'il vous plaît.", "resposta": "poulet" },
+          { "texto": "Comme boisson, une [bouteille] d'eau, s'il vous plaît.", "resposta": "bouteille" },
+          { "texto": "L'[addition], s'il vous plaît!", "resposta": "addition" },
+          { "texto": "Je peux payer par [carte] bancaire?", "resposta": "carte" }
+        ]
+      }
+    },
+    {
+      "id": "phase-4",
+      "type": "desafio_final",
+      "conteudo": {
+        "descricao": "Missão final: você terminou de comer e quer pagar 25 euros com cartão. Monte a frase correta.",
+        "palavras": ["euros", "payer", "Je", "vingt-cinq", "voudrais", "par carte", "les"],
+        "resposta_correta": ["Je", "voudrais", "payer", "les", "vingt-cinq", "euros", "par carte"],
+        "dica": "Estrutura: sujeito + voudrais + verbo + artigo + número + euros + forma de pagamento."
+      }
+    }
+  ]
+}
