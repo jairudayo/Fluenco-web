@@ -3,7 +3,7 @@
   "title": "À la gare",
   "icon": "🚂",
   "level": "A1",
-  "description": "Comprar bilhetes de trem e fazer perguntas sobre horários na estação de trem",
+  "description": "Entender indicações e anúncios na estação, comprar bilhetes e pagar a passagem",
   "ordem": 3,
   "phases": [
     {
@@ -13,22 +13,23 @@
         "personagem": "Agent de gare",
         "avatar": "🚂",
         "falas": [
-          { "autor": "Agent de gare", "texto": "Bonjour! Bienvenue à la gare. Comment puis-je vous aider?" },
+          { "autor": "Agent de gare", "texto": "Bonjour! Bienvenue à la Gare de Lyon. Vous cherchez quelque chose?" },
           {
             "autor": "Você",
-            "opcoes": ["Je voudrais un billet pour Paris, s'il vous plaît.", "Où sont les toilettes?", "Quel est votre nom?"],
+            "opcoes": ["Oui, où est le guichet, s'il vous plaît?", "Je voudrais une table pour deux.", "J'ai mal à la tête."],
             "correta": 0,
-            "feedback_certo": "Excellent! Vous avez demandé un billet correctement!",
-            "feedback_errado": "Cette réponse n'est pas appropriée pour acheter un billet."
+            "feedback_certo": "Parfait! 'Le guichet' é a bilheteria — pergunta perfeita!",
+            "feedback_errado": "Essa resposta não combina com a chegada à estação."
           },
-          { "autor": "Agent de gare", "texto": "Bien sûr! Aller simple ou aller-retour?" },
+          { "autor": "Agent de gare", "texto": "Le guichet est au fond, à droite, après les escaliers." },
           {
             "autor": "Você",
-            "opcoes": ["Aller simple, s'il vous plaît.", "Je ne sais pas danser.", "C'est bleu."],
+            "opcoes": ["Merci beaucoup! C'est loin?", "Deux kilos, s'il vous plaît.", "Il fait froid ici."],
             "correta": 0,
-            "feedback_certo": "Très bien! Vous choisissez le type de billet!",
-            "feedback_errado": "Attention! L'agent de gare vous demande le type de billet."
-          }
+            "feedback_certo": "Très bien! Você agradeceu e pediu mais uma informação.",
+            "feedback_errado": "Atenção: o agente acabou de te dar uma direção."
+          },
+          { "autor": "Agent de gare", "texto": "Non, c'est à deux minutes. Bon voyage!" }
         ]
       }
     },
@@ -37,9 +38,11 @@
       "type": "multipla_escolha",
       "conteudo": {
         "questoes": [
-          { "enunciado": "Como se diz 'bilhete de trem' em francês?", "alternativas": ["un billet de train", "une gare", "une station", "un quai"], "correta": 0 },
-          { "enunciado": "Qual palavra significa 'horário' em francês?", "alternativas": ["l'horaire", "la vitesse", "la distance", "le voyage"], "correta": 0 },
-          { "enunciado": "Como perguntar 'A que horas sai o trem?' em francês?", "alternativas": ["À quelle heure part le train?", "Où est la gare?", "Combien coûte le billet?", "Qui est le conducteur?"], "correta": 0 }
+          { "enunciado": "Anúncio: «Le train à destination de Paris part du quai numéro 4.» De qual plataforma sai o trem?", "alternativas": ["Plataforma 4", "Plataforma 14", "Plataforma 40", "Plataforma 7"], "correta": 0 },
+          { "enunciado": "Anúncio: «Le train de 10h15 pour Lyon a un retard de dix minutes.» O que aconteceu?", "alternativas": ["O trem está atrasado dez minutos", "O trem foi cancelado", "O trem chegou adiantado", "O trem mudou de plataforma"], "correta": 0 },
+          { "enunciado": "O que significa 'le quai' em um anúncio de estação?", "alternativas": ["a plataforma", "o bilhete", "a bagagem", "a saída"], "correta": 0 },
+          { "enunciado": "Anúncio: «Attention, départ imminent!» O que isso indica?", "alternativas": ["A partida é imediata", "O trem está parado", "A estação vai fechar", "A viagem foi adiada"], "correta": 0 },
+          { "enunciado": "Como se diz 'horário' em francês?", "alternativas": ["l'horaire", "la vitesse", "le voyage", "la valise"], "correta": 0 }
         ]
       }
     },
@@ -49,8 +52,9 @@
       "conteudo": {
         "frases": [
           { "texto": "Je voudrais un [billet] pour Lyon, s'il vous plaît.", "resposta": "billet" },
-          { "texto": "Le train [part] à dix heures du matin.", "resposta": "part" },
-          { "texto": "Aller-[retour], c'est plus économique.", "resposta": "retour" }
+          { "texto": "Un aller-[retour] en deuxième classe, s'il vous plaît.", "resposta": "retour" },
+          { "texto": "Le train [part] du quai numéro trois.", "resposta": "part" },
+          { "texto": "Je peux payer en [espèces]?", "resposta": "espèces" }
         ]
       }
     },
@@ -58,10 +62,10 @@
       "id": "phase-4",
       "type": "desafio_final",
       "conteudo": {
-        "descricao": "Monte a frase para comprar um bilhete de ida e volta para Marseille.",
-        "palavras": ["Marseille", "voudrais", "Je", "pour", "aller-retour", "un", "billet"],
-        "resposta_correta": ["Je", "voudrais", "un", "billet", "aller-retour", "pour", "Marseille"],
-        "dica": "Lembre-se: sujeito + verbo + artigo + substantivo + tipo + preposição + destino."
+        "descricao": "Missão final: compre um bilhete para Marseille no trem das 14h, pagando com cartão. Monte a frase completa.",
+        "palavras": ["Marseille", "de", "voudrais", "Je", "quatorze heures", "pour", "billet", "un", "par carte"],
+        "resposta_correta": ["Je", "voudrais", "un", "billet", "pour", "Marseille", "de", "quatorze heures", "par carte"],
+        "dica": "Estrutura: sujeito + voudrais + artigo + bilhete + destino + horário + forma de pagamento."
       }
     }
   ]
