@@ -1,6 +1,7 @@
 {
   "id": "au-marche",
   "title": "Au marché",
+  "icon": "🧺",
   "level": "A1",
   "description": "Negociar preços e comprar alimentos no mercado francês",
   "ordem": 1,
