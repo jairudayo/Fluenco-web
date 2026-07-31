@@ -10,6 +10,7 @@ export interface Lesson {
   description: string;
   ordem: number;
   level: CefrLevel;
+  icon?: string;
   phases: LessonPhase[];
 }
 

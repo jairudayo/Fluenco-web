@@ -12,6 +12,7 @@ interface CenarioCard {
   id: string;
   titulo: string;
   descricao: string | null;
+  icon: string;
   totalFases: number;
   ultimaFase: number;
   concluido: boolean;
@@ -44,6 +45,7 @@ const StudentLessons = () => {
           id: l.id,
           titulo: l.title,
           descricao: l.description,
+          icon: l.icon ?? "📘",
           totalFases: l.phases.length,
           ultimaFase: p?.phase_index ?? 0,
           concluido: p?.completed ?? false,
@@ -112,6 +114,9 @@ const StudentLessons = () => {
               return (
                 <div key={c.id} className="fluenco-card space-y-2">
                   <div className="flex items-start justify-between gap-3">
+                    <div className="shrink-0 h-11 w-11 rounded-xl bg-primary/10 flex items-center justify-center text-xl">
+                      {c.icon}
+                    </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <p className="font-semibold text-sm text-foreground">{c.titulo}</p>
