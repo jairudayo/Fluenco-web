@@ -10,8 +10,8 @@ const Header = ({ rightContent, streakPulse }: HeaderProps) => {
   return (
     <header className="sticky top-0 z-50 bg-primary text-primary-foreground">
       <div className="container flex h-14 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-white">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white p-1">
+        <Link to="/" className="flex items-center text-xl font-bold tracking-tight text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white p-1" style={{ marginRight: "0.5rem" }}>
             <img src={flameLogo} alt="Fluenco" className="h-full w-full object-contain" />
           </span>
           Fluen<span className="text-accent">co</span>
