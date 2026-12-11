@@ -669,16 +669,6 @@ export type Database = {
           texto: string | null
         }
         ComputedFields: never
-        Insert: {
-          id?: string | null
-          questao_id?: string | null
-          texto?: string | null
-        }
-        Update: {
-          id?: string | null
-          questao_id?: string | null
-          texto?: string | null
-        }
         Relationships: [
           {
             foreignKeyName: "alternativas_questao_id_fkey"
